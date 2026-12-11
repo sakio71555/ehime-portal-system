@@ -16,6 +16,14 @@ const isValidHttpUrl = (url) => {
   return typeof url === 'string' && /^https?:\/\/[^\s]+$/i.test(url.trim());
 };
 
+const evidenceFieldLabels = {
+  title: '制度名', summary: '制度の概要', intake_kind: '受付状況',
+  intake_start: '受付開始日', intake_end: '受付終了日',
+  interest_period_text: '利子の算定期間', eligible_loan_principal_max_yen: '対象融資の元本',
+  grant_max_yen: '交付上限額', grant_amount_text: '交付額', grant_rate_text: '補助率',
+  eligibility_text: '対象者',
+};
+
 const getStatusStyle = (statusLabel) => {
   if (statusLabel === '受付終了') {
     return {
@@ -196,7 +204,7 @@ export default function SubsidyDetail() {
 
       try {
         const { data, error } = await supabase
-          .from('subsidies')
+          .from('portal_subsidies')
           .select('*')
           .eq('id', subsidyId)
           .eq('is_active', true)
@@ -605,6 +613,19 @@ export default function SubsidyDetail() {
               </div>
 
               <TrustInfoBox items={trustItems} />
+
+              {Array.isArray(subsidy.source_evidence) && subsidy.source_evidence.length > 0 && (
+                <details style={{ marginBottom: 24, lineHeight: 1.7, overflowWrap: 'anywhere' }}>
+                  <summary style={{ cursor: 'pointer', fontWeight: 700 }}>掲載項目の根拠資料</summary>
+                  <ul>
+                    {subsidy.source_evidence.filter(ref => evidenceFieldLabels[ref.field] && isValidHttpUrl(ref.url)).map(ref => (
+                      <li key={JSON.stringify([ref.field, ref.url, ref.locator])}>
+                        {evidenceFieldLabels[ref.field]}：<a href={ref.url} target="_blank" rel="noopener noreferrer">{ref.locator}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
 
               <div className="subsidy-detail-section" style={{ marginBottom: '32px' }}>
                 <h3

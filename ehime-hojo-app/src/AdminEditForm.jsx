@@ -17,6 +17,7 @@ import AdminAIDiagnostics from './components/AdminAIDiagnostics';
 import AdminBasicFields from './components/AdminBasicFields';
 import AdminDetailFields from './components/AdminDetailFields';
 import AdminTagSelector from './components/AdminTagSelector';
+import AdminSourceChanges from './components/AdminSourceChanges';
 
 function toSafeArray(value) {
   if (Array.isArray(value)) return value.filter(Boolean);
@@ -1504,6 +1505,7 @@ export default function AdminEditForm({
       />
 
       <div style={{ padding: '32px' }}>
+        <AdminSourceChanges key={editForm.id ?? 'new'} client={supabase} subsidyId={editForm.id} />
         {isJgrantsData(editForm) && (
           <div
             style={{

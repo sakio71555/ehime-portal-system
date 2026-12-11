@@ -1,3 +1,5 @@
+import { getApplicationStatus } from '../portalHelpers.js';
+
 const UNKNOWN_WORDS = [
   '',
   '-',
@@ -336,88 +338,7 @@ const formatIsoDateToJapanese = (value) => {
   return `${Number(year)}年${Number(month)}月${Number(day)}日`;
 };
 
-const toHalfWidthNumber = (value = '') => {
-  return String(value).replace(/[０-９]/g, (s) =>
-    String.fromCharCode(s.charCodeAt(0) - 0xfee0)
-  );
-};
-
-const warekiToWesternText = (value = '') => {
-  let text = toHalfWidthNumber(value);
-
-  text = text.replace(/令和(元|\d+)年/g, (_, y) => {
-    const year = y === '元' ? 2019 : 2018 + Number(y);
-    return `${year}年`;
-  });
-
-  text = text.replace(/平成(元|\d+)年/g, (_, y) => {
-    const year = y === '元' ? 1989 : 1988 + Number(y);
-    return `${year}年`;
-  });
-
-  return text;
-};
-
-const parseDatesFromText = (periodText = '') => {
-  const text = warekiToWesternText(periodText);
-  const dates = [
-    ...text.matchAll(/(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日?/g),
-  ].map((match) => {
-    const year = match[1];
-    const month = String(Number(match[2])).padStart(2, '0');
-    const day = String(Number(match[3])).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  });
-
-  return dates;
-};
-
-const todayJstIso = () => {
-  return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
-};
-
-const buildStatus = (subsidy) => {
-  const rawStatus = firstNonEmpty(subsidy, [
-    'application_status',
-    'status_text',
-    'recruitment_status',
-  ]);
-
-  const periodText = firstNonEmpty(subsidy, [
-    'application_period_text',
-    'application_period',
-    'deadline',
-  ]);
-
-  const dates = parseDatesFromText(periodText);
-  const today = todayJstIso();
-
-  const endDate =
-    normalizeText(subsidy?.application_end_date) ||
-    normalizeText(subsidy?.end_date) ||
-    dates[dates.length - 1] ||
-    '';
-
-  const startDate =
-    normalizeText(subsidy?.application_start_date) ||
-    normalizeText(subsidy?.start_date) ||
-    dates[0] ||
-    '';
-
-  const explicitClosed =
-    /(受付終了|募集終了|公募終了|終了しました|募集は終了|受付は終了|申請受付を終了|終了いたしました)/.test(
-      periodText
-    );
-
-  if (endDate && endDate < today) return '受付終了';
-  if (startDate && today < startDate) return '予告';
-  if (endDate && today <= endDate) return '公募中';
-  if (explicitClosed) return '受付終了';
-
-  if (rawStatus) return rawStatus;
-
-  return '要確認';
-};
+const buildStatus = getApplicationStatus;
 
 const buildApplicationPeriod = (subsidy) => {
   const start = firstNonEmpty(subsidy, [

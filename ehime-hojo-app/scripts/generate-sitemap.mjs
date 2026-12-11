@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import { STATIC_SEO_COLUMNS } from '../src/staticSeoColumns.js';
 
@@ -131,7 +132,7 @@ function isIndexableSubsidy(item) {
   return !/(申請練習用|練習用|ダミー|テスト|補助金の支払いはありません)/.test(text);
 }
 
-function writeSubsidyRouteMap(subsidies) {
+function buildSubsidyRouteMap(subsidies) {
   const ids = Array.from(
     new Set(
       subsidies
@@ -151,9 +152,7 @@ function writeSubsidyRouteMap(subsidies) {
     '',
   ].join('\n');
 
-  fs.writeFileSync(SUBSIDY_ROUTE_MAP_OUTPUT_PATH, content, 'utf8');
-
-  return ids.length;
+  return content;
 }
 
 function toUrlEntry({ loc, lastmod, changefreq = 'weekly', priority = '0.6' }) {
@@ -215,7 +214,7 @@ async function fetchAllPublishedSubsidies(supabase) {
     const to = from + pageSize - 1;
 
     const { data, error } = await supabase
-      .from('subsidies')
+      .from('portal_subsidies')
       .select('id, title, summary, organization, fetched_at')
       .eq('is_active', true)
       .eq('crawl_status', 'published')
@@ -246,15 +245,14 @@ async function fetchAllPublishedColumns(supabase) {
     const to = from + pageSize - 1;
 
     const { data, error } = await supabase
-      .from('columns')
+      .from('portal_columns')
       .select('slug, published_at')
       .eq('is_published', true)
       .order('slug', { ascending: true })
       .range(from, to);
 
     if (error) {
-      console.warn(`⚠️ columns取得エラー: ${error.message}`);
-      return rows;
+      throw new Error(`columns取得エラー: ${error.message}`);
     }
 
     const chunk = data || [];
@@ -276,7 +274,7 @@ async function fetchAllPublishedExpertArticles(supabase) {
     const to = from + pageSize - 1;
 
     const { data, error } = await supabase
-      .from('expert_articles')
+      .from('portal_expert_articles')
       .select('slug, published_at, updated_at')
       .eq('status', 'published')
       .eq('is_active', true)
@@ -286,8 +284,7 @@ async function fetchAllPublishedExpertArticles(supabase) {
       .range(from, to);
 
     if (error) {
-      console.warn(`⚠️ expert_articles取得エラー: ${error.message}`);
-      return rows;
+      throw new Error(`expert_articles取得エラー: ${error.message}`);
     }
 
     const chunk = data || [];
@@ -300,23 +297,28 @@ async function fetchAllPublishedExpertArticles(supabase) {
   return rows;
 }
 
-async function main() {
-  console.log('🚀 sitemap.xml 自動生成を開始します');
-  console.log(`SITE_URL: ${SITE_URL}`);
-
+export function createPortalDeliveryClient() {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     throw new Error(
       'VITE_SUPABASE_URL または VITE_SUPABASE_ANON_KEY が見つかりません。.env.production を確認してください。'
     );
   }
 
-  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
     },
+    global: {
+      fetch(input, init = {}) {
+        const timeout = AbortSignal.timeout(8000);
+        return fetch(input, { ...init, signal: init.signal ? AbortSignal.any([init.signal, timeout]) : timeout });
+      },
+    },
   });
+}
 
+export async function buildPublicArtifacts(supabase) {
   const today = new Date().toISOString().slice(0, 10);
 
   const staticEntries = STATIC_ROUTES.filter((route) =>
@@ -333,7 +335,7 @@ async function main() {
   const subsidies = await fetchAllPublishedSubsidies(supabase);
 
   const indexableSubsidies = subsidies.filter(isIndexableSubsidy);
-  const subsidyRouteMapCount = writeSubsidyRouteMap(indexableSubsidies);
+  const routeMap = buildSubsidyRouteMap(indexableSubsidies);
 
   const subsidyEntries = indexableSubsidies
     .map((item) =>
@@ -371,36 +373,39 @@ async function main() {
       })
     );
 
+  const entries = [...staticEntries, ...subsidyEntries, ...columnEntries, ...expertArticleEntries];
+  const seen = new Set();
+  const uniqueEntries = entries.filter(entry => {
+    const loc = entry.match(/<loc>(.*?)<\/loc>/)?.[1];
+    if (seen.has(loc)) return false;
+    seen.add(loc);
+    return true;
+  });
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
 >
-${[...staticEntries, ...subsidyEntries, ...columnEntries, ...expertArticleEntries].join('\n')}
+${uniqueEntries.join('\n')}
 </urlset>
 `;
 
-  fs.writeFileSync(OUTPUT_PATH, xml, 'utf8');
-
-  console.log('==============================');
-  console.log('✅ sitemap.xml 生成完了');
-  console.log(`出力先: ${OUTPUT_PATH}`);
-  console.log(`静的ページ: ${staticEntries.length} 件`);
-  console.log(`補助金詳細: ${subsidyEntries.length} 件`);
-  console.log(`補助金詳細404判定マップ: ${subsidyRouteMapCount} 件`);
-  console.log(`コラム詳細: ${columnEntries.length} 件`);
-  console.log(`専門家記事詳細: ${expertArticleEntries.length} 件`);
-  console.log(
-    `合計: ${
-      staticEntries.length +
-      subsidyEntries.length +
-      columnEntries.length +
-      expertArticleEntries.length
-    } 件`
-  );
-  console.log('==============================');
+  return { xml, routeMap, count: subsidyEntries.length };
 }
 
-main().catch((err) => {
-  console.error('❌ sitemap.xml 生成エラー:', err.message);
-  process.exit(1);
-});
+async function main() {
+  if (process.env.PORTAL_OFFLINE_BUILD === '1') {
+    console.log('ローカル検証: sitemapとルートマップの既存ファイルを保持します。');
+    return;
+  }
+  const { xml, routeMap, count } = await buildPublicArtifacts(createPortalDeliveryClient());
+  fs.writeFileSync(OUTPUT_PATH, xml, 'utf8');
+  fs.writeFileSync(SUBSIDY_ROUTE_MAP_OUTPUT_PATH, routeMap, 'utf8');
+  console.log(`sitemapとルートマップを生成しました（制度詳細 ${count}件）。`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error('sitemap.xml 生成エラー:', err.message);
+    process.exitCode = 1;
+  });
+}

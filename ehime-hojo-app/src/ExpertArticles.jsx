@@ -162,7 +162,7 @@ export default function ExpertArticles() {
       setLoading(true);
 
       const { data, error } = await supabase
-        .from('expert_articles')
+        .from('portal_expert_articles')
         .select('id, expert_id, title, slug, summary, lead_text, main_image_url, published_at')
         .eq('status', 'published')
         .eq('is_active', true)
@@ -187,7 +187,7 @@ export default function ExpertArticles() {
 
       if (expertIds.length) {
         const { data: expertRows, error: expertError } = await supabase
-          .from('experts')
+          .from('portal_experts')
           .select('id, name, qualification, area, avatar_url')
           .in('id', expertIds);
 
@@ -201,7 +201,7 @@ export default function ExpertArticles() {
       const nextCounts = {};
       if (rows.length) {
         const { data: linkRows, error: linkError } = await supabase
-          .from('expert_article_subsidies')
+          .from('portal_expert_article_subsidies')
           .select('expert_article_id')
           .in('expert_article_id', rows.map((item) => item.id));
 

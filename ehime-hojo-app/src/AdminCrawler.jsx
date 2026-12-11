@@ -114,6 +114,7 @@ function RunStatusCard({ title, run }) {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
         <SummaryPill label="inserted" value={summary.inserted} />
         <SummaryPill label="updated" value={summary.updated} />
+        {summary.review_pending != null && <SummaryPill label="差分候補" value={summary.review_pending} />}
         <SummaryPill label="skipped" value={summary.skipped} />
         <SummaryPill label="errors" value={summary.errors} />
       </div>

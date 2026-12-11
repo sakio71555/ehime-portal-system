@@ -69,7 +69,7 @@ export default function PublicColumns() {
 
       try {
         const { data, error } = await supabase
-          .from('columns')
+          .from('portal_columns')
           .select('id, title, slug, thumbnail_url, published_at, created_at, category')
           .eq('is_published', true)
           .not('slug', 'is', null)

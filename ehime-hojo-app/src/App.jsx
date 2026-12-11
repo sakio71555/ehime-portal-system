@@ -16,6 +16,14 @@ import { supabase } from './lib/supabaseClient';
 // 管理画面の振り分け用ラッパー（元のロジックをキープ）
 function AdminRouter({ session }) {
   if (!session) return <Login />;
+  if (session.user?.app_metadata?.portal_role !== 'admin' || session.user?.is_anonymous) {
+    return (
+      <main style={{ maxWidth: 640, margin: '64px auto', padding: '0 24px' }}>
+        <h1>管理者権限が必要です</h1>
+        <button onClick={() => supabase.auth.signOut()}>ログアウト</button>
+      </main>
+    );
+  }
   const searchParams = new URLSearchParams(window.location.search);
   const tab = searchParams.get('tab');
   if (tab === 'experts') return <AdminExperts />;

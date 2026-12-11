@@ -103,6 +103,7 @@ async function main() {
     normalized: 0,
     inserted: 0,
     updated: 0,
+    review_pending: 0,
     skipped: 0,
     errors: 0,
   };
@@ -159,7 +160,8 @@ async function main() {
         const result = await upsertSubsidyBySource(supabase, row);
 
         if (result === 'inserted') stats.inserted++;
-        if (result === 'updated') stats.updated++;
+        if (result === 'review_pending') stats.review_pending++;
+        if (result === 'unchanged') stats.skipped++;
 
         console.log(`     💾 ${result}`);
       }

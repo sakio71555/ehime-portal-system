@@ -25,6 +25,7 @@ import {
   getPurposeTagList,
   getItemRegionCategories,
   isItemClosed,
+  isItemOpen,
   parseAmount,
   getSortableDateTimestamp,
 } from './portalHelpers';
@@ -327,7 +328,7 @@ function FeatureListPage({ items, loading, colors }) {
   const featureCounts = useMemo(() => {
     return FEATURE_PAGES.reduce((acc, feature) => {
       acc[feature.slug] = filterItemsForLanding(items, feature, 'feature').filter(
-        (item) => !isItemClosed(item)
+        isItemOpen
       ).length;
       return acc;
     }, {});
@@ -524,7 +525,7 @@ function FeatureListPage({ items, loading, colors }) {
 function SeoLandingPage({ page, type, items, loading, colors }) {
   const landingItems = useMemo(() => {
     return filterItemsForLanding(items, page, type)
-      .filter((item) => !isItemClosed(item))
+      .filter(isItemOpen)
       .sort((a, b) => getNewArrivalTimestamp(b) - getNewArrivalTimestamp(a));
   }, [items, page, type]);
 
@@ -911,19 +912,23 @@ export default function EhimeSubsidyPortal() {
       setLoading(true);
 
       try {
-        const { data, error } = await supabase
-          .from('subsidies')
-          .select('*')
-          .eq('is_active', true)
-          .eq('crawl_status', 'published')
-          .order('fetched_at', { ascending: false });
-
-        if (error) throw error;
-
-        setSubsidies(data || []);
+        const rows = [];
+        const pageSize = 500;
+        for (let offset = 0; ; offset += pageSize) {
+          const { data, error } = await supabase
+            .from('portal_subsidies')
+            .select('id,title,organization,region,region_text,prefecture,municipality,fetched_at,imported_at,application_status,application_start_date,application_end_date,application_period_text,deadline,amount,amount_text,amount_max_yen,summary,official_url,source_url,target_entities,target_entities_arr,target_expenses,target_expenses_arr,purposes,industries,tags')
+            .order('fetched_at', { ascending: false })
+            .order('id', { ascending: false })
+            .range(offset, offset + pageSize - 1);
+          if (error) throw error;
+          rows.push(...data);
+          if (data.length < pageSize) break;
+        }
+        setSubsidies(rows);
 
         const { data: colData } = await supabase
-          .from('columns')
+          .from('portal_columns')
           .select('id, title, slug, published_at, created_at, category')
           .eq('is_published', true)
           .or('category.is.null,category.neq.特集')
@@ -933,7 +938,7 @@ export default function EhimeSubsidyPortal() {
         if (colData) setLatestColumns(colData);
 
         const { data: featureData } = await supabase
-          .from('columns')
+          .from('portal_columns')
           .select(
             'id, title, slug, published_at, created_at, category, meta_description, thumbnail_text, thumbnail_url'
           )
@@ -961,7 +966,7 @@ export default function EhimeSubsidyPortal() {
     let items = [...subsidies];
 
     if (displayMode === 'open') {
-      items = items.filter((item) => !isItemClosed(item));
+      items = items.filter(isItemOpen);
     } else if (displayMode === 'closed') {
       items = items.filter((item) => isItemClosed(item));
     }
@@ -1137,7 +1142,7 @@ export default function EhimeSubsidyPortal() {
   };
 
   const recentSubsidies = useMemo(
-    () => subsidies.filter((item) => !isItemClosed(item)).slice(0, 5),
+    () => subsidies.filter(isItemOpen).slice(0, 5),
     [subsidies]
   );
 

@@ -33,7 +33,7 @@ export default function BeginnersPage() {
         return;
       }
       const { data, error } = await supabase
-        .from('columns')
+        .from('portal_columns')
         .select('title, slug, category')
         .eq('is_published', true)
         .in('category', ['基礎知識', '用語解説']) // カテゴリがこれのものを取得

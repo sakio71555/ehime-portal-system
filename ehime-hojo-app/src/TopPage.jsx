@@ -692,7 +692,7 @@ export default function TopPage({ recentSubsidies, latestColumns, featureColumns
       setExpertArticlesLoading(true);
 
       const { data, error } = await supabase
-        .from('expert_articles')
+        .from('portal_expert_articles')
         .select('id, expert_id, title, slug, summary, lead_text, main_image_url, published_at')
         .eq('status', 'published')
         .eq('is_active', true)
@@ -718,7 +718,7 @@ export default function TopPage({ recentSubsidies, latestColumns, featureColumns
 
       if (expertIds.length > 0) {
         const { data: expertRows, error: expertError } = await supabase
-          .from('experts')
+          .from('portal_experts')
           .select('id, name, qualification')
           .in('id', expertIds);
 

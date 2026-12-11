@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  isItemClosed,
+  getApplicationStatus,
   getPurposeTagList,
   getItemRegionCategories,
 } from './portalHelpers';
@@ -40,7 +40,7 @@ const getPeriodText = (item) => {
     cleanText(item?.application_period_text) ||
     cleanText(item?.deadline) ||
     cleanText(item?.application_period) ||
-    '随時募集'
+    '公式ページをご確認ください'
   );
 };
 
@@ -107,15 +107,14 @@ const useCompactSubsidyCard = () => {
 
 export default function SubsidyCard({ item }) {
   const isCompact = useCompactSubsidyCard();
-  const isClosed = isItemClosed(item);
   const officialUrl = getOfficialUrl(item);
 
   const purposeTags = getPurposeTagList(item);
   const regionTags = getItemRegionCategories(item);
   const tags = [...new Set([...purposeTags, ...regionTags])].filter(Boolean);
 
-  const statusLabel = isClosed ? '受付終了' : '公募中';
-  const statusColor = isClosed ? '#9ca3af' : '#0f7b6c';
+  const statusLabel = getApplicationStatus(item);
+  const statusColor = statusLabel === '公募中' ? '#0f7b6c' : '#475569';
 
   const titleText = getTitleText(item);
   const regionText = cleanText(item?.region_text || item?.region) || '愛媛県';

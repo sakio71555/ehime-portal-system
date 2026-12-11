@@ -113,6 +113,7 @@ function parseSummaryFromLog(logText) {
   const fields = {
     inserted: [/inserted\s*[:：]\s*(\d+)/i, /追加\s*[:：]\s*(\d+)/],
     updated: [/updated\s*[:：]\s*(\d+)/i, /更新\s*[:：]\s*(\d+)/],
+    review_pending: [/review_pending\s*[:：]\s*(\d+)/i],
     skipped: [/skipped\s*[:：]\s*(\d+)/i, /スキップ\s*[:：]\s*(\d+)/],
     errors: [/errors\s*[:：]\s*(\d+)/i, /エラー\s*[:：]\s*(\d+)/],
   };
@@ -212,7 +213,9 @@ async function authenticateRequest(req) {
   const email = data.user.email || '';
   const userId = data.user.id || '';
   const isAllowed =
-    allowedEmails.includes(email) || allowedUserIds.includes(userId);
+    data.user.app_metadata?.portal_role === 'admin' &&
+    !data.user.is_anonymous &&
+    (allowedEmails.includes(email) || allowedUserIds.includes(userId));
 
   if (!isAllowed) {
     throw Object.assign(new Error('このユーザーにはクローラー実行権限がありません。'), {

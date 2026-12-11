@@ -96,30 +96,39 @@ export const isExpired = (deadlineStr) => {
   return latestDate < now;
 };
 
-export const isItemClosed = (item) => {
-  if (!item) return false;
-  const now = new Date();
+const closedStatus = /^(受付終了|公募終了|募集終了|終了|受付停止)$/;
+const openStatus = /^(公募中|募集中|募集期間中|受付中|申請受付中)$/;
 
-  if (item.application_end_date) {
-    const endDate = new Date(item.application_end_date);
-    if (!isNaN(endDate.getTime())) {
-      endDate.setHours(23, 59, 59, 999);
-      return endDate < now;
-    }
+function isoDate(value) {
+  const date = String(value || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
+  const parsed = new Date(date);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date ? date : '';
+}
+
+export const getApplicationStatus = (item, now = new Date()) => {
+  if (!item) return '要確認';
+  const stated = String(item.application_status || '').trim();
+  const period = String(item.application_period_text || item.deadline || '');
+  const today = new Date(now.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const start = isoDate(item.application_start_date);
+  const end = isoDate(item.application_end_date);
+
+  if (closedStatus.test(stated) ||
+      /(?:受付|募集|公募)(?:は|を)?(?:終了|停止)(?!日|時刻|予定)|(?:新規融資|新規受付).{0,12}終了(?!日|時刻|予定)/.test(period)) {
+    return '受付終了';
   }
-
-  const periodText = item.application_period_text || item.deadline;
-  if (periodText) {
-    const dates = extractDatesFromText(periodText);
-    if (dates.length > 0) return isExpired(periodText);
-    if (String(periodText).includes('随時')) return false;
-  }
-
-  if (item.application_status === '受付終了') return true;
-  if (item.application_status === '公募中' || item.application_status === '予告') return false;
-
-  return false;
+  if (/(?:利子|事業実施|返済|支払)(?:の)?(?:計算|算定|対象|実施)?期間/.test(period)) return '要確認';
+  if ((item.application_start_date && !start) || (item.application_end_date && !end) ||
+      (start && end && start > end)) return '要確認';
+  if (end && end < today) return '受付終了';
+  if ((start && start > today) || /^(予告|未開始|申請受付前)$/.test(stated)) return '予告';
+  if ((start && end) || (openStatus.test(stated) && (end || /随時(?:受付|募集|申請)/.test(period)))) return '公募中';
+  return '要確認';
 };
+
+export const isItemClosed = (item) => getApplicationStatus(item) === '受付終了';
+export const isItemOpen = (item) => getApplicationStatus(item) === '公募中';
 
 export const formatDisplayAmount = (amountStr) => {
   if (!amountStr) return '----';

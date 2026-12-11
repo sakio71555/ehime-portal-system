@@ -6,7 +6,7 @@ import InternalSeoLinks from './components/InternalSeoLinks';
 import {
   getPurposeTagList,
   getItemRegionCategories,
-  isItemClosed,
+  isItemOpen,
 } from './portalHelpers';
 
 const SEO_TITLE =
@@ -183,7 +183,7 @@ function SummaryBand({ children }) {
 export default function EhimeSubsidyPage({ items = [], loading = false, colors }) {
   const openItems = useMemo(() => {
     return items
-      .filter((item) => !isItemClosed(item))
+      .filter(isItemOpen)
       .sort((a, b) => getNewArrivalTimestamp(b) - getNewArrivalTimestamp(a));
   }, [items]);
 

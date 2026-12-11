@@ -137,7 +137,7 @@ export default function ColumnArticle() {
 
       try {
         const { data, error } = await supabase
-          .from('columns')
+          .from('portal_columns')
           .select('*')
           .eq('slug', slug)
           .eq('is_published', true)

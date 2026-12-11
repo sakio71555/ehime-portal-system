@@ -15,6 +15,7 @@ const { OpenAI } = require('openai');
 const { createClient } = require('@supabase/supabase-js');
 const cheerio = require('cheerio');
 const pdfParseModule = require('pdf-parse');
+const { observeKnownOfficialUrl, observeOfficialDocument, selectGuidelines, hash } = require('./shared/reviewInbox');
 const {
   sanitizeSubsidyRow,
   sanitizeAmountMaxYenWithReason,
@@ -534,6 +535,7 @@ async function fetchPageTextDynamic(url) {
 
       return {
         text: cleanText,
+        fileSha256: hash(buffer),
         extractedOfficialUrl: '',
         isPdf: true,
         pdfUrl: fetchedUrl,
@@ -638,6 +640,34 @@ async function convertPdfToImages(buffer) {
     throw new Error(
       `OCR用PDF画像変換ライブラリの読み込みに失敗しました: ${err.message}`
     );
+  }
+}
+
+async function checkLinkedGuideline(url, subsidyIds) {
+  const response = await fetch(url, {
+    redirect: 'error', signal: AbortSignal.timeout(15_000),
+    headers: { 'User-Agent': 'EhimeSubsidyBot/Ultimate' },
+  });
+  if (!response.ok || !response.body) throw new Error(`資料取得 HTTP ${response.status}`);
+  const maxBytes = 10 * 1024 * 1024;
+  if (Number(response.headers.get('content-length')) > maxBytes) {
+    await response.body.cancel();
+    throw new Error('資料サイズ上限超過');
+  }
+  const parts = [];
+  let length = 0;
+  for await (const part of response.body) {
+    length += part.byteLength;
+    if (length > maxBytes) throw new Error('資料サイズ上限超過');
+    parts.push(part);
+  }
+  const bytes = Buffer.concat(parts);
+  if (bytes.subarray(0, 5).toString() !== '%PDF-') throw new Error('PDF形式を確認できません');
+  const fileSha256 = hash(bytes);
+  let text = '';
+  try { text = await parsePdfText(bytes); } catch { /* A changed image PDF still needs review. */ }
+  for (const subsidyId of subsidyIds) {
+    await observeOfficialDocument(supabase, { subsidyId, sourceUrl: url, fileSha256, text, kindLabel: 'PDF' });
   }
 }
 
@@ -1164,6 +1194,7 @@ async function runUltimateAutoPilot() {
       const normalizedCandidateUrl = normalizeUrl(url);
       const {
         text: rawText,
+        fileSha256,
         extractedOfficialUrl,
         isPdf,
         fetchedUrl,
@@ -1176,6 +1207,29 @@ async function runUltimateAutoPilot() {
         isRedirected,
       } = await fetchPageTextDynamic(url);
       const canonicalUrl = fetchedUrl || normalizeFetchUrl(url);
+      if (!CONFIG.dryRun && process.env.SCRAPER_MONITOR_OFFICIAL === '1' && !isRedirected) {
+        try {
+          const matched = await observeKnownOfficialUrl(supabase, {
+            url: canonicalUrl, parentUrl: entry.discovered_from_url, text: rawText, isPdf, fileSha256,
+          });
+          if (!isPdf && matched.length) {
+            const approved = new Set((process.env.SCRAPER_MONITOR_APPROVED_HOSTS || '')
+              .split(',').map(host => host.trim().toLowerCase()).filter(Boolean));
+            for (const guideline of selectGuidelines(canonicalUrl, links, approved)) {
+              try {
+                await checkLinkedGuideline(guideline, matched);
+              } catch (error) {
+                console.log(`添付資料の差分確認に失敗: ${error.message}`);
+                stats.errors++;
+              }
+              await sleep(1000);
+            }
+          }
+        } catch (error) {
+          console.log(`資料差分の確認に失敗: ${error.message}`);
+          stats.errors++;
+        }
+      }
       entry.fetch_url = entry.fetch_url || url;
       entry.original_url = entry.original_url || entry.fetch_url;
       entry.final_url = canonicalUrl;

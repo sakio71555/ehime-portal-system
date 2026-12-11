@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { verifyAdministrator } from "../_shared/adminAuth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -608,6 +609,10 @@ serve(async (req: Request) => {
 
   if (req.method !== "POST") {
     return jsonResponse({ error: "POSTメソッドで呼び出してください。" }, 405);
+  }
+
+  if (!(await verifyAdministrator(req))) {
+    return jsonResponse({ error: "管理者権限が必要です。" }, 403);
   }
 
   try {
