@@ -13,6 +13,8 @@ import SubsidyDetail from './SubsidyDetail';
 import Login from './Login';
 import { supabase } from './lib/supabaseClient';
 
+const AdminCollectionReviews = React.lazy(() => import('./AdminCollectionReviews'));
+
 // 管理画面の振り分け用ラッパー（元のロジックをキープ）
 function AdminRouter({ session }) {
   if (!session) return <Login />;
@@ -26,6 +28,13 @@ function AdminRouter({ session }) {
   }
   const searchParams = new URLSearchParams(window.location.search);
   const tab = searchParams.get('tab');
+  if (tab === 'collection-review' || window.location.pathname === '/admin/collection-review') {
+    return (
+      <React.Suspense fallback={<p role="status">収集レビューを読み込み中…</p>}>
+        <AdminCollectionReviews accessToken={session.access_token} />
+      </React.Suspense>
+    );
+  }
   if (tab === 'experts') return <AdminExperts />;
   if (tab === 'features') return <AdminColumns initialMode="features" />;
   if (tab === 'columns') return <AdminColumns initialMode="columns" />;
