@@ -7,6 +7,44 @@ const comparable = value => text(value).replace(/\s+/g, '');
 const same = (a, b) => Boolean(comparable(a) && comparable(a) === comparable(b));
 const regionalOffice = /[\[【](?:北海道|東北|関東|中部|近畿|中国|四国|九州|沖縄)(?:支部|監督部|支局)[\]】]/;
 const headquartersRestriction = /((?:東京都内|都内)に(?:本店|本社|事務所|事業所)(?:(?:又は|または|若しくは|もしくは|、)(?:本店|本社|事務所|事業所))*を(?:有する|置く)(?:企業等?|事業者|法人|者))(?:\s*(?:とする|に限る))?(?=[。.]|$)/;
+const followUp = /事前着手|実績報告|交付申請|変更申請/;
+const exactRoundTitle = value => comparable(value).replace(/\(令和\d+年度\)$/, '');
+const jgrantsIntakeUrl = id => `https://www.jgrants-portal.go.jp/subsidy/${id}`;
+
+function jgrantsIntakeId(row) {
+  if (row.source_type !== 'jgrants') return '';
+  const id = String(row.source_external_id || '').match(/^([0-9A-Za-z]{15,18}):[^:]+$/)?.[1];
+  return id && row.source_url === jgrantsIntakeUrl(id) ? id : '';
+}
+
+function sameWorkflow(row, item) {
+  const [a, b] = [row, item].map(entry => entry.source_external_id.split(':')[1]);
+  // A legacy import may have used the first workflow's synthetic ID before JGrants exposed its real ID.
+  return a === b || (a === 'workflow-1' && !b.startsWith('workflow-')) ||
+    (b === 'workflow-1' && !a.startsWith('workflow-'));
+}
+
+function comparePublishedJgrantsRound(row, matches) {
+  const intakeId = jgrantsIntakeId(row);
+  if (!intakeId) return null;
+  const published = matches.filter(item => item.id !== row.id &&
+    item.crawl_status === 'published' && item.is_active === true && jgrantsIntakeId(item) === intakeId);
+  if (!published.length) return null;
+  const confirmed = published.filter(item =>
+    sameWorkflow(row, item) &&
+    !followUp.test(text(row.title)) && !followUp.test(text(item.title)) &&
+    same(exactRoundTitle(item.title), exactRoundTitle(row.title)) &&
+    same(item.organization, row.organization) &&
+    ['application_start_date', 'application_end_date'].every(field => same(item[field], row[field])) &&
+    ['application_start_at', 'application_end_at'].every(field => {
+      const time = Date.parse(row[field]);
+      return Number.isFinite(time) && time === Date.parse(item[field]);
+    }));
+  if (confirmed.length === 1) {
+    return result('duplicate', 'Jグランツの募集ID・制度名・実施機関・受付期間が公開済みの公募と一致。', confirmed[0].id);
+  }
+  return result('hold', '同じJグランツ募集ページに公開データがありますが、公募回・申請手続き、または正データを一意に確認できません。');
+}
 
 function sourceSearchArea(row) {
   const { workflow, detail } = row.source_payload || {};
@@ -66,14 +104,14 @@ function triageJgrantsDraft(row, matches = []) {
 
   const candidates = findSameProgramCandidates(row, matches);
   const published = candidates.filter(item => item.crawl_status === 'published' && item.is_active);
-  if (published.length === 1) {
+  if (published.length === 1 && !jgrantsIntakeId(row)) {
     return result('duplicate', '制度名と取得元・自治体・実施機関のいずれかが一致。公募回と対象条件を比較してください。', published[0].id);
   }
   if (candidates.length) {
     return result('hold', `同名の候補ID: ${candidates.map(item => item.id).join('、')}。別の公募回・受付手続きかを確認してください。`);
   }
   if (region.state === 'hold') return region;
-  if (/事前着手届出|実績報告|交付申請|変更申請/.test(text(row.title))) {
+  if (followUp.test(text(row.title))) {
     return result('hold', '新規公募ではなく、届出・採択後の手続きの可能性があります。');
   }
   if (!row.application_end_date || row.application_status === '要確認') {
@@ -98,4 +136,6 @@ function jgrantsTriageReviewFields(triage) {
   return {};
 }
 
-module.exports = { triageJgrantsDraft, jgrantsTriageReviewFields };
+module.exports = {
+  triageJgrantsDraft, jgrantsTriageReviewFields, jgrantsIntakeId, jgrantsIntakeUrl, comparePublishedJgrantsRound,
+};

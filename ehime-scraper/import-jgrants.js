@@ -198,10 +198,10 @@ async function main() {
 
         if (outcome === 'inserted') stats.inserted++;
         if (outcome === 'review_pending') stats.review_pending++;
-        if (outcome === 'unchanged') stats.skipped++;
+        if (outcome === 'unchanged' || outcome === 'excluded') stats.skipped++;
         if (triage?.state === 'duplicate') stats.draft_duplicates++;
         if (triage?.state === 'hold') stats.draft_held++;
-        if (triage?.state === 'excluded') stats.excluded_region++;
+        if (outcome === 'archived') stats.excluded_region++;
 
         console.log(`     → ${outcome}${triage?.reason ? ` / ${triage.reason}` : ''}${triage?.duplicateId ? ` / 公開ID: ${triage.duplicateId}` : ''}`);
       }
