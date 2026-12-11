@@ -36,6 +36,7 @@ try {
     '20261211025233_portal_admin_boundary.sql',
     '20261211025240_subsidy_core_ledger.sql',
     '20261211050246_core_eligible_expenses.sql',
+    '20261211054937_expose_approved_loan_terms.sql',
   ]) {
     try {
       await db.exec(await readFile(new URL('../supabase/migrations/' + filename, import.meta.url), 'utf8'));
@@ -95,6 +96,8 @@ try {
   assert.equal(await scalar('select pg_typeof(amount_max_yen)::text from subsidies where id = 1108'), 'integer');
   assert.equal(await scalar('select pg_typeof(amount_max_yen)::text from portal_subsidies'), 'bigint');
   assert.equal(await scalar('select amount_max_yen::int from portal_subsidies'), 50_000_000);
+  assert.equal(await scalar('select eligible_loan_principal_max_yen from portal_subsidies'), null);
+  assert.equal(await scalar('select interest_period_text from portal_subsidies'), null);
   await assert.rejects(db.query(`select subsidy_core.release(1,'${adminId}','review')`), /Evidence required/);
   await db.exec(`
     insert into subsidy_core.evidence values
@@ -107,9 +110,15 @@ try {
   assert.equal(Number(release.id), 1108);
   assert.equal(release.amount_max_yen, null);
   assert.equal(release.application_end_date, null);
+  assert.equal(Number(release.eligible_loan_principal_max_yen), 50_000_000);
+  assert.equal(release.interest_period_text, '毎年1月1日から12月31日');
   assert.equal(release.application_status, '受付終了');
   assert.equal(release.source_evidence.length, 4);
   assert.equal(Object.hasOwn(release.source_evidence[0], 'excerpt'), false);
+  await db.exec('set role anon');
+  assert.equal(await scalar('select eligible_loan_principal_max_yen::text from portal_subsidies'), '50000000');
+  assert.equal(await scalar('select interest_period_text from portal_subsidies'), '毎年1月1日から12月31日');
+  await db.exec('reset role');
   await db.exec('set role service_role');
   const secondFacts = { title: '見直し版', intake_kind: 'unknown', grant_max_yen: 3_000_000_000,
     eligibility_text: '確認済みの対象者', eligible_expenses_text: '確認済みの経費' };
@@ -140,12 +149,16 @@ try {
   assert.equal(await scalar('select target_expenses from portal_subsidies'), '確認済みの経費');
   assert.equal(await scalar('select target_expenses_arr from portal_subsidies'), null);
   assert.equal(await scalar('select amount_max_yen::text from portal_subsidies'), '3000000000');
+  assert.equal(await scalar('select eligible_loan_principal_max_yen from portal_subsidies'), null);
+  assert.equal(await scalar('select interest_period_text from portal_subsidies'), null);
   assert.equal(await scalar("select source_evidence @> '[{\"field\":\"eligible_expenses_text\"}]'::jsonb from portal_subsidies"), true);
   await db.query('select subsidy_core.release(1,$1,$2,$3)', [adminId, '前版に戻す', 'rollback']);
   assert.equal(await scalar('select title from portal_subsidies'), '利子補給（既存借入者向け）');
   assert.equal(await scalar('select target_expenses from portal_subsidies'), '旧版の経費');
   await db.query(`select subsidy_core.restore_legacy(1,'${adminId}','戻し方の試験')`);
   assert.equal(await scalar('select amount_max_yen::int from portal_subsidies'), 50_000_000);
+  assert.equal(await scalar('select eligible_loan_principal_max_yen from portal_subsidies'), null);
+  assert.equal(await scalar('select interest_period_text from portal_subsidies'), null);
   assert.equal(await scalar('select count(*)::int from subsidy_core.release_event'), 4);
   assert.equal(await scalar('select count(*)::int from subsidy_core.version'), 3);
   console.log('PASS: public grants, role boundaries, evidence gate, stable ID, and rollback');

@@ -18,3 +18,9 @@
 - 本番Data APIで現行の `subsidies` は参照可能。`portal_subsidies` と制度の版管理は未適用。
 - バックアップAPIに復元可能なバックアップが見つからず、PITRも無効。新しい管理者ロールを持つAuthユーザーは0人。復元手段の準備と、正規の管理者アカウントの確認が済むまで、公開側の切替・マイグレーション適用・Edge Functionの再デプロイは行わない。
 - 本番の `subsidies.amount_max_yen` は `integer`。初回の公開ビュー側で `bigint` に統一し、版管理のビューへ置き換える際の型不一致を解消。既存テーブルの型は変更しない。
+
+## 利子補給の詳細項目
+
+- `20261211054937_expose_approved_loan_terms.sql` は承認済みの公開ビュー末尾に借入元本上限と利子算定期間を追加する。旧テーブル・公開済みの版・既存カラムは変更しない。
+- MCPの `get_subsidy_details` では `eligibleLoanPrincipalMaxYen`（円の文字列）と `interestPeriodText` に、それぞれの根拠を添えて返す。根拠がなければ `null` と空配列を返す。補助上限額・申請期限、検索の形式は変更しない。
+- 適用順はDB、ループバックREST、MCP。切り戻し時は先にRESTとMCPを旧版へ戻せば、追加カラムを残したまま運用できる。

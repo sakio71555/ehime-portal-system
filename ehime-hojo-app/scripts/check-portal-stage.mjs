@@ -55,6 +55,7 @@ if (options.includes('--setup')) {
     '20261211025232_portal_public_projection.sql', '20261211025233_portal_admin_boundary.sql',
     '20261211025240_subsidy_core_ledger.sql',
     '20261211050246_core_eligible_expenses.sql',
+    '20261211054937_expose_approved_loan_terms.sql',
   ];
   const migrations = [];
   for (const name of names) migrations.push(await readFile(new URL(`../supabase/migrations/${name}`, import.meta.url), 'utf8'));

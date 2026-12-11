@@ -77,6 +77,12 @@ function documentedText(value, field, evidence, limit) {
   return text && text.length <= limit ? { text, evidence: refs } : { text: null, evidence: [] };
 }
 
+function documentedYen(value, field, evidence) {
+  const refs = evidence.filter(ref => ref.field === field);
+  const valid = typeof value === 'string' && /^[1-9]\d{0,18}$/.test(value) && BigInt(value) <= MAX_ID;
+  return valid && refs.length ? { value, evidence: refs } : { value: null, evidence: [] };
+}
+
 function project(row, now, evidence = evidenceFor(row)) {
   const hasEvidence = field => evidence.some(ref => ref.field === field);
   const statusVerified = hasEvidence('intake_kind')
@@ -137,13 +143,15 @@ export function createPublicSubsidyReader(client) {
     async detail(id, now) {
       const row = await find(id, [
         ...fields, 'grant_rate_text:subsidy_rate_text', 'eligibility_text:target_entities',
-        'eligible_expenses_text:target_expenses',
+        'eligible_expenses_text:target_expenses', 'eligible_loan_principal_max_yen::text', 'interest_period_text',
       ]);
       if (!row) return null;
       const evidence = evidenceFor(row);
       const rate = documentedText(row.grant_rate_text, 'grant_rate_text', evidence, 400);
       const eligibility = documentedText(row.eligibility_text, 'eligibility_text', evidence, 2000);
       const expenses = documentedText(row.eligible_expenses_text, 'eligible_expenses_text', evidence, 2000);
+      const principal = documentedYen(row.eligible_loan_principal_max_yen, 'eligible_loan_principal_max_yen', evidence);
+      const interestPeriod = documentedText(row.interest_period_text, 'interest_period_text', evidence, 400);
       return {
         ...project(row, now, evidence),
         summary: displayText(row.summary, 4000),
@@ -153,6 +161,10 @@ export function createPublicSubsidyReader(client) {
         eligibilityEvidence: eligibility.evidence,
         eligibleExpensesText: expenses.text,
         eligibleExpensesEvidence: expenses.evidence,
+        eligibleLoanPrincipalMaxYen: principal.value,
+        eligibleLoanPrincipalEvidence: principal.evidence,
+        interestPeriodText: interestPeriod.text,
+        interestPeriodEvidence: interestPeriod.evidence,
       };
     },
     async evidence(id) {

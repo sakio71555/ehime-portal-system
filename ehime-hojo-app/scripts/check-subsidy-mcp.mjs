@@ -121,6 +121,45 @@ test('eligibility and expenses need independent evidence and match the evidence 
   });
 });
 
+test('loan terms are separate from grant and application fields and require their own evidence', async () => {
+  const url = 'https://example.test/guideline.pdf';
+  const principal = { field: 'eligible_loan_principal_max_yen', url, locator: '第5条第2項' };
+  const period = { field: 'interest_period_text', url, locator: '第5条第1項' };
+  const row = {
+    public_id: '1', application_status: '受付終了', grant_max_yen: '50000000',
+    application_end_date: '2026-12-31', summary: '参考用の金額と期間',
+    eligible_loan_principal_max_yen: '50000000', interest_period_text: '毎年1月1日から12月31日',
+    source_evidence: [principal, period],
+  };
+  const reader = createFixtureSubsidyReader([
+    row,
+    { ...row, public_id: '2', source_evidence: [principal] },
+    { ...row, public_id: '3', source_evidence: [period] },
+    { ...row, public_id: '4', source_evidence: [] },
+    { ...row, public_id: '5', eligible_loan_principal_max_yen: '9223372036854775808', interest_period_text: ' ' },
+    { ...row, public_id: '6', eligible_loan_principal_max_yen: '9007199254740993' },
+  ]);
+  await withRest(createSubsidyReadHandler({ token, reader }), async (_client, call) => {
+    for (const [id, yen, hasPeriod] of [
+      ['1', '50000000', true], ['2', '50000000', false], ['3', null, true],
+      ['4', null, false], ['5', null, false], ['6', '9007199254740993', true],
+    ]) {
+      const detail = (await call('get_subsidy_details', { id })).structuredContent.data;
+      assert.equal(detail.eligibleLoanPrincipalMaxYen, yen);
+      assert.deepEqual(detail.eligibleLoanPrincipalEvidence, yen ? [principal] : []);
+      assert.equal(detail.interestPeriodText, hasPeriod ? row.interest_period_text : null);
+      assert.deepEqual(detail.interestPeriodEvidence, hasPeriod ? [period] : []);
+      assert.equal(detail.grantMaximumYen, null);
+      assert.equal(detail.applicationEnd, null);
+    }
+    const refs = (await call('get_source_evidence', { id: '1' })).structuredContent.data.evidence;
+    assert.deepEqual(refs, [principal, period]);
+    const list = (await call('search_subsidies', {})).structuredContent.data;
+    assert.ok(list.every(item =>
+      !Object.hasOwn(item, 'eligibleLoanPrincipalMaxYen') && !Object.hasOwn(item, 'interestPeriodText')));
+  });
+});
+
 test('stdio rejects redirects and invalid downstream responses without leaking the response or token', async () => {
   const seen = [];
   await withRest((req, res) => {

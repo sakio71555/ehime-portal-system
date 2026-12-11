@@ -103,7 +103,7 @@ function createServer(read) {
     });
 
   register('get_subsidy_details',
-    '公開IDから概要・募集状態・金額・補助率・対象者・対象経費と項目別の根拠を取得。nullは未確認で、制限がないことを意味しません。',
+    '公開IDから概要・募集状態・補助上限・借入元本上限・利子算定期間・補助率・対象者・対象経費と項目別の根拠を取得。借入元本上限は補助上限ではなく、利子算定期間は申請期間ではありません。nullは未確認で、制限がないことを意味しません。',
     idInput, z.object({
       data: entry.extend({
         summary: z.string().max(4000).nullable(),
@@ -113,6 +113,12 @@ function createServer(read) {
         eligibilityEvidence: evidenceForField('eligibility_text'),
         eligibleExpensesText: z.string().max(2000).nullable(),
         eligibleExpensesEvidence: evidenceForField('eligible_expenses_text'),
+        eligibleLoanPrincipalMaxYen: z.string().regex(/^[1-9]\d{0,18}$/).nullable()
+          .describe('利子補給の対象となる借入元本の上限（円、文字列）。補助金の上限ではない。'),
+        eligibleLoanPrincipalEvidence: evidenceForField('eligible_loan_principal_max_yen'),
+        interestPeriodText: z.string().max(400).nullable()
+          .describe('利子の計算期間。申請期間や締切ではない。'),
+        interestPeriodEvidence: evidenceForField('interest_period_text'),
       }),
       meta,
     }),
