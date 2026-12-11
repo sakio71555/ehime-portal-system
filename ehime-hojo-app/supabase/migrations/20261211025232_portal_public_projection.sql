@@ -3,7 +3,7 @@
 create view public.portal_subsidies with (security_barrier = true) as
 select id, title, organization, region, region_text, prefecture, municipality,
        application_status, application_start_date, application_end_date,
-       application_period_text, deadline, amount, amount_text, amount_max_yen,
+       application_period_text, deadline, amount, amount_text, amount_max_yen::bigint as amount_max_yen,
        subsidy_rate, subsidy_rate_text, target_entities, target_entities_arr,
        target_expenses, target_expenses_arr, purposes, industries, tags, summary,
        official_url, source_url, fetched_at, imported_at, crawl_status, is_active, duplicate_of_id

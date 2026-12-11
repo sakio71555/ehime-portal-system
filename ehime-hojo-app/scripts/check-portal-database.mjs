@@ -92,6 +92,8 @@ try {
   await assert.rejects(db.query(`select subsidy_core.release(1,'${adminId}','review')`), /permission denied/);
   await db.exec('reset role');
 
+  assert.equal(await scalar('select pg_typeof(amount_max_yen)::text from subsidies where id = 1108'), 'integer');
+  assert.equal(await scalar('select pg_typeof(amount_max_yen)::text from portal_subsidies'), 'bigint');
   assert.equal(await scalar('select amount_max_yen::int from portal_subsidies'), 50_000_000);
   await assert.rejects(db.query(`select subsidy_core.release(1,'${adminId}','review')`), /Evidence required/);
   await db.exec(`
@@ -109,7 +111,7 @@ try {
   assert.equal(release.source_evidence.length, 4);
   assert.equal(Object.hasOwn(release.source_evidence[0], 'excerpt'), false);
   await db.exec('set role service_role');
-  const secondFacts = { title: '見直し版', intake_kind: 'unknown',
+  const secondFacts = { title: '見直し版', intake_kind: 'unknown', grant_max_yen: 3_000_000_000,
     eligibility_text: '確認済みの対象者', eligible_expenses_text: '確認済みの経費' };
   const citations = [{
     url: 'https://example.test/amendment', kind: 'notice', sha256: 'c'.repeat(64),
@@ -117,6 +119,9 @@ try {
   }, {
     url: 'https://example.test/amendment', kind: 'notice', sha256: 'c'.repeat(64),
     fetched_at: '2026-12-11T03:00:00Z', field: 'eligibility_text', locator: '対象者', excerpt: '確認済みの対象者',
+  }, {
+    url: 'https://example.test/amendment', kind: 'notice', sha256: 'c'.repeat(64),
+    fetched_at: '2026-12-11T03:00:00Z', field: 'grant_max_yen', locator: '上限', excerpt: '30億円',
   }];
   const {rows: [staged]} = await db.query('select subsidy_core.stage_candidate(1,$1::jsonb,$2::jsonb) as id',
     [JSON.stringify(secondFacts), JSON.stringify(citations)]);
@@ -134,6 +139,7 @@ try {
   assert.equal(await scalar('select target_entities from portal_subsidies'), '確認済みの対象者');
   assert.equal(await scalar('select target_expenses from portal_subsidies'), '確認済みの経費');
   assert.equal(await scalar('select target_expenses_arr from portal_subsidies'), null);
+  assert.equal(await scalar('select amount_max_yen::text from portal_subsidies'), '3000000000');
   assert.equal(await scalar("select source_evidence @> '[{\"field\":\"eligible_expenses_text\"}]'::jsonb from portal_subsidies"), true);
   await db.query('select subsidy_core.release(1,$1,$2,$3)', [adminId, '前版に戻す', 'rollback']);
   assert.equal(await scalar('select title from portal_subsidies'), '利子補給（既存借入者向け）');
