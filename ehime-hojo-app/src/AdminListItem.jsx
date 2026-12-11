@@ -1,4 +1,5 @@
 import React from 'react';
+import { draftReviewState, isOutOfRegionDraft } from './adminReviewFilters';
 import {
   getQualityGrade,
   getQualityIssues,
@@ -65,7 +66,7 @@ const AdminReviewNotice = ({ item, onOpenDuplicateTarget }) => {
       >
         {hasPublishedDuplicateConflict
           ? '🚨 公開中ですが重複元IDが設定されています'
-          : '⚠ 重複候補・非公開理由あり'}
+          : isOutOfRegionDraft(item) ? '地域外・公開対象外' : '⚠ 重複候補・非公開理由あり'}
       </div>
       {item.duplicate_of_id && (
         <div>
@@ -125,6 +126,13 @@ const AdminQualitySummary = ({ item }) => {
   );
 };
 
+const draftReviewLabels = {
+  unchecked: '通常確認',
+  held: '保留',
+  duplicates: '重複候補',
+  'out-of-region': '地域外',
+};
+
 export default function AdminListItem({ item, tab, onEdit, onDelete, onToggleVisibility, onArchive, onRestore, onOpenDuplicateTarget }) {
   const missingFields = getMissingFields(item);
   const qualityGrade = getQualityGrade(item);
@@ -139,7 +147,7 @@ export default function AdminListItem({ item, tab, onEdit, onDelete, onToggleVis
       <div style={{ backgroundColor: 'white', padding: '24px', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
         <div style={{ flex: 1, paddingRight: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
-            <span style={{ backgroundColor: '#fef3c7', color: '#d97706', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>未確認</span>
+            <span style={{ backgroundColor: '#fef3c7', color: '#92400e', padding: '2px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>{draftReviewLabels[draftReviewState(item)]}</span>
             
             <span style={{ backgroundColor: '#e0f2fe', color: '#4338ca', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold', border: '1px solid #bae6fd' }}>
               📍 {item.region_text || item.region || '地域不明'}
@@ -227,13 +235,13 @@ export default function AdminListItem({ item, tab, onEdit, onDelete, onToggleVis
     );
   }
 
-  // 募集終了タブのデザイン
+  const excluded = tab === 'excluded';
   return (
     <div style={{ backgroundColor: '#f9fafb', padding: '20px 24px', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid #e5e7eb', borderLeft: '4px solid #d97706' }}>
       <div style={{ flex: 1, paddingRight: '20px', opacity: 0.7 }}>
         
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
-          <span style={{ backgroundColor: '#e5e7eb', color: '#4b5563', padding: '2px 6px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>募集終了</span>
+          <span style={{ backgroundColor: '#e5e7eb', color: '#4b5563', padding: '2px 6px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>{excluded ? '地域外' : '募集終了'}</span>
           
           <span style={{ backgroundColor: '#e0f2fe', color: '#4338ca', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold', border: '1px solid #bae6fd' }}>
             📍 {item.region_text || item.region || '地域不明'}
@@ -246,7 +254,7 @@ export default function AdminListItem({ item, tab, onEdit, onDelete, onToggleVis
           <span style={{ fontSize: '12px', color: '#6b7280' }}>🏢 {item.organization || '実施機関不明'}</span>
         </div>
         
-        <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#4b5563', textDecoration: 'line-through', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+        <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#4b5563', textDecoration: excluded ? 'none' : 'line-through', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
           <span>{item.title}</span>
           {isPortalUrl && <span style={{ backgroundColor: '#fee2e2', color: '#dc2626', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold', border: '1px solid #fca5a5' }}>⚠️ 外部ポータルURL</span>}
         </h3>
@@ -261,8 +269,8 @@ export default function AdminListItem({ item, tab, onEdit, onDelete, onToggleVis
       </div>
       
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <button onClick={onRestore} style={{ backgroundColor: 'white', color: '#059669', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', border: '1px solid #10b981', whiteSpace: 'nowrap' }}>⬆️ 公開に戻す</button>
-        <button onClick={onDelete} style={{ backgroundColor: '#fee2e2', color: '#dc2626', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', border: 'none' }}>削除</button>
+        <button onClick={onRestore} style={{ backgroundColor: 'white', color: '#047857', minHeight: 44, padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', border: '1px solid #10b981' }}>{excluded ? '下書きに復元' : '公開に戻す'}</button>
+        {!excluded && <button onClick={onDelete} style={{ backgroundColor: '#fee2e2', color: '#dc2626', padding: '8px 16px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', border: 'none' }}>削除</button>}
       </div>
     </div>
   );

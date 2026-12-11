@@ -5,7 +5,7 @@ import AdminEditForm, { buildAutoTaggedPublishForm } from './AdminEditForm';
 import AdminBatchScraperModal from './AdminBatchScraperModal';
 import AdminOperationsHeader from './AdminOperationsHeader';
 import { supabase } from './lib/supabaseClient';
-import { draftReviewState, readAdminDataView } from './adminReviewFilters';
+import { draftReviewState, isOutOfRegionDraft, OUT_OF_REGION_PUBLISH_MESSAGE, readAdminDataView } from './adminReviewFilters';
 import {
   QUALITY_FILTERS,
   buildPublishQualityWarningMessage,
@@ -156,7 +156,12 @@ export default function AdminDashboard() {
 
   function changeTab(tab) {
     setActiveTab(tab);
-    if (tab !== 'drafts' && reviewFilter === 'unchecked') setReviewFilter('all');
+    if (tab === 'excluded') {
+      setReviewFilter('all');
+      setQualityFilter('all');
+    } else if (tab !== 'drafts' && ['unchecked', 'out-of-region'].includes(reviewFilter)) {
+      setReviewFilter('all');
+    }
   }
 
   const getSortedItems = (items) => {
@@ -193,6 +198,11 @@ export default function AdminDashboard() {
   const toggleVisibility = async (item) => {
     const currentActiveStatus = Boolean(item.is_active);
 
+    if (!currentActiveStatus && isOutOfRegionDraft(item)) {
+      alert(OUT_OF_REGION_PUBLISH_MESSAGE);
+      return;
+    }
+
     if (!currentActiveStatus && item.duplicate_of_id) {
       alert(buildDuplicatePublishBlockMessage(item));
       return;
@@ -222,6 +232,20 @@ export default function AdminDashboard() {
   };
 
   const handleRestore = async (item) => {
+    if (isOutOfRegionDraft(item)) {
+      if (!window.confirm('掲載対象外から非公開の下書きに戻します。公開はしません。')) return;
+      const adminNote = `${item.admin_note}\n下書きへ復元（${new Date().toISOString()}）。`;
+      const { data, error } = await supabase.from('subsidies')
+        .update({ crawl_status: 'draft', is_active: false, admin_note: adminNote })
+        .eq('id', item.id).eq('crawl_status', 'archived').eq('is_active', false)
+        .eq('admin_note', item.admin_note).select('id').maybeSingle();
+      if (error || !data) {
+        alert('復元できませんでした。最新の状態を確認してください。');
+        return;
+      }
+      setRefreshCounter(prev => prev + 1);
+      return;
+    }
     if (!window.confirm('この補助金を再び「公開中」に戻しますか？')) return;
 
     if (item.duplicate_of_id) {
@@ -497,22 +521,25 @@ export default function AdminDashboard() {
     window.location.href = '/'; 
   };
 
+  const excludedItems = archivedItems.filter(isOutOfRegionDraft);
+  const endedItems = archivedItems.filter(item => !isOutOfRegionDraft(item));
   const currentTabItems =
     activeTab === 'drafts'
       ? drafts
       : activeTab === 'published'
         ? publishedItems
-        : archivedItems;
+        : activeTab === 'excluded' ? excludedItems : endedItems;
   const reviewLabels = {
     all: '確認状態：すべて',
-    unchecked: '未確認',
+    unchecked: '通常確認',
     held: activeTab === 'drafts' ? '保留（管理メモあり）' : '管理メモあり',
     duplicates: '重複候補',
+    'out-of-region': '地域外',
   };
   const reviewCounts = currentTabItems.reduce((counts, item) => {
     counts[draftReviewState(item)]++;
     return counts;
-  }, { unchecked: 0, held: 0, duplicates: 0 });
+  }, { unchecked: 0, held: 0, duplicates: 0, 'out-of-region': 0 });
   const currentQualityIssueCount = currentTabItems.filter((item) => getQualityIssues(item).length > 0).length;
   const currentQualityFilter = QUALITY_FILTERS.find((filter) => filter.value === qualityFilter);
   const currentQualityFilterCount = currentTabItems.filter((item) =>
@@ -520,7 +547,7 @@ export default function AdminDashboard() {
   ).length;
   const visibleDrafts = getVisibleItems(drafts);
   const visiblePublishedItems = getVisibleItems(publishedItems);
-  const visibleArchivedItems = getVisibleItems(archivedItems);
+  const visibleArchivedItems = getVisibleItems(endedItems);
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#f3f4f6', fontFamily: 'sans-serif' }}>
@@ -583,10 +610,11 @@ export default function AdminDashboard() {
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                 <button onClick={() => changeTab('drafts')} aria-pressed={activeTab === 'drafts'} style={{ backgroundColor: 'transparent', border: 'none', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer', color: activeTab === 'drafts' ? '#2563eb' : '#6b7280', borderBottom: activeTab === 'drafts' ? '3px solid #2563eb' : 'none', minHeight: 44 }}>📝 承認待ち ({drafts.length})</button>
                 <button onClick={() => changeTab('published')} aria-pressed={activeTab === 'published'} style={{ backgroundColor: 'transparent', border: 'none', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer', color: activeTab === 'published' ? '#059669' : '#6b7280', borderBottom: activeTab === 'published' ? '3px solid #059669' : 'none', minHeight: 44 }}>✅ 公開中 ({publishedItems.length})</button>
-                <button onClick={() => changeTab('archived')} aria-pressed={activeTab === 'archived'} style={{ backgroundColor: 'transparent', border: 'none', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer', color: activeTab === 'archived' ? '#d97706' : '#6b7280', borderBottom: activeTab === 'archived' ? '3px solid #d97706' : 'none', minHeight: 44 }}>📁 募集終了 ({archivedItems.length})</button>
+                <button onClick={() => changeTab('archived')} aria-pressed={activeTab === 'archived'} style={{ backgroundColor: 'transparent', border: 'none', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer', color: activeTab === 'archived' ? '#d97706' : '#6b7280', borderBottom: activeTab === 'archived' ? '3px solid #d97706' : 'none', minHeight: 44 }}>📁 募集終了 ({endedItems.length})</button>
+                <button onClick={() => changeTab('excluded')} aria-pressed={activeTab === 'excluded'} style={{ backgroundColor: 'transparent', border: 'none', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer', color: activeTab === 'excluded' ? '#92400e' : '#6b7280', borderBottom: activeTab === 'excluded' ? '3px solid #92400e' : 'none', minHeight: 44 }}>掲載対象外 ({excludedItems.length})</button>
               </div>
 
-              <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+              {activeTab !== 'excluded' && <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
                 <select
                   aria-label="確認状態"
                   value={reviewFilter}
@@ -607,6 +635,7 @@ export default function AdminDashboard() {
                   {activeTab === 'drafts' && <option value="unchecked">{reviewLabels.unchecked} ({reviewCounts.unchecked})</option>}
                   <option value="held">{reviewLabels.held} ({reviewCounts.held})</option>
                   <option value="duplicates">{reviewLabels.duplicates} ({reviewCounts.duplicates})</option>
+                  {activeTab === 'drafts' && <option value="out-of-region">{reviewLabels['out-of-region']} ({reviewCounts['out-of-region']})</option>}
                 </select>
 
                 <select
@@ -632,7 +661,7 @@ export default function AdminDashboard() {
                   <option value="amount_desc">💰 上限金額が高い順</option>
                   <option value="region_title_asc">📍 地区別・名前順</option>
                 </select>
-              </div>
+              </div>}
             </div>
 
             {reviewFilter !== 'all' && (
@@ -722,6 +751,9 @@ export default function AdminDashboard() {
 
               {activeTab === 'archived' && (
                 visibleArchivedItems.length === 0 ? <div style={{ backgroundColor: 'white', padding: '40px', borderRadius: '12px', textAlign: 'center', color: '#6b7280' }}>表示できる募集終了データはありません。</div> : visibleArchivedItems.map(item => <AdminListItem key={item.id} item={item} tab={activeTab} onRestore={() => handleRestore(item)} onDelete={() => handleDelete(item.id)} onOpenDuplicateTarget={handleOpenItemById} />)
+              )}
+              {activeTab === 'excluded' && (
+                excludedItems.length === 0 ? <p>掲載対象外のデータはありません。</p> : excludedItems.map(item => <AdminListItem key={item.id} item={item} tab={activeTab} onRestore={() => handleRestore(item)} />)
               )}
             </div>
           </>

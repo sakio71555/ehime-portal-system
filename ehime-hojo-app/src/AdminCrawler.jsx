@@ -52,7 +52,12 @@ function statusLabel(status) {
 }
 
 function RunHistory({ lastRuns }) {
-  const metrics = { inserted: '新規下書き', updated: '更新', review_pending: '取込差分', skipped: 'スキップ', errors: 'エラー' };
+  const metrics = {
+    inserted: '新規下書き', updated: '更新', review_pending: '取込差分',
+    draft_duplicates: '重複候補', draft_held: '保留', excluded_region: '地域外',
+    verified_published: '公式照合で公開', verified_held: '公式照合で保留',
+    skipped: 'スキップ', errors: 'エラー',
+  };
   return (
     <section className="crawler-section crawler-history" aria-labelledby="crawler-history-title">
       <h2 id="crawler-history-title">前回の実行結果</h2>
@@ -76,20 +81,21 @@ function RunHistory({ lastRuns }) {
   );
 }
 
-function Workflow() {
+function Workflow({ autoPublish, targets }) {
   return (
     <section className="crawler-workflow" aria-labelledby="crawler-workflow-title">
       <div className="crawler-workflow-heading">
         <h2 id="crawler-workflow-title">収集後の確認</h2>
-        <span className="crawler-policy">手動承認</span>
+        <span className="crawler-policy">{autoPublish == null ? '公開設定未取得' : autoPublish ? '公式照合済みのみ自動公開' : '手動承認'}</span>
       </div>
       <div className="crawler-workflow-grid">
         <section>
           <h3>新規の下書き</h3>
-          <a className="crawler-primary-link" href="/admin?view=drafts&review=unchecked">未確認を開く</a>
+          <a className="crawler-primary-link" href="/admin?view=drafts&review=unchecked">通常確認を開く</a>
           <div className="crawler-queue-links">
             <a href="/admin?view=drafts&review=held">保留</a>
             <a href="/admin?view=drafts&review=duplicates">重複候補</a>
+            <a href="/admin?view=excluded">掲載対象外</a>
             <a href="/admin?view=archived">募集終了</a>
           </div>
         </section>
@@ -99,6 +105,12 @@ function Workflow() {
           <a className="crawler-primary-link" href="/admin/collection-review">根拠・差分を確認</a>
         </section>
       </div>
+      {autoPublish && targets?.length > 0 && (
+        <div className="crawler-auto-publish-targets">
+          <h3>自動公開の照合対象</h3>
+          <ul>{targets.map(title => <li key={title}>{title}</li>)}</ul>
+        </div>
+      )}
     </section>
   );
 }
@@ -246,7 +258,8 @@ export default function AdminCrawler() {
               <span className="crawler-status" role="status" data-tone={statusError ? 'failed' : isRunning ? 'running' : status ? 'success' : undefined}>
                 {statusError ? '状態取得エラー' : loading ? '状態を取得中' : isRunning ? '実行中' : '待機中'}
               </span>
-              <span>自動公開なし</span>
+              <span>{status?.auto_publish == null ? '公開設定未取得' : status.auto_publish
+                ? `自動公開の対象 ${status.auto_publish_targets?.length ?? 0}件` : '自動公開なし'}</span>
             </div>
           </div>
           <button className="crawler-button" type="button" disabled={loading} onClick={() => {
@@ -277,7 +290,7 @@ export default function AdminCrawler() {
                 ))}
               </ul>
             </section>
-          <Workflow />
+          <Workflow autoPublish={status?.auto_publish} targets={status?.auto_publish_targets} />
           <RunHistory lastRuns={lastRuns} />
         </div>
 

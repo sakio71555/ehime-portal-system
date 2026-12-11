@@ -3,6 +3,7 @@ require('dotenv').config();
 const { createSupabaseClient, getSupabaseEnv, upsertSubsidyBySource } = require('./shared/supabase');
 const { searchJgrants, fetchDetailV2, getSubsidyId, sleep } = require('./shared/jgrantsApi');
 const { normalizeJgrantsDetailToRows } = require('./shared/jgrantsNormalize');
+const { triageJgrantsDraft } = require('./shared/jgrantsTriage');
 const { asString, stripHtmlForExtraction, pick } = require('./shared/jgrantsExtractors');
 
 /**
@@ -20,6 +21,9 @@ const { asString, stripHtmlForExtraction, pick } = require('./shared/jgrantsExtr
 
 const DRY_RUN = process.env.JGRANTS_DRY_RUN !== '0';
 const LIMIT = Number(process.env.JGRANTS_LIMIT || 30);
+const AUTO_PUBLISH = process.env.JGRANTS_AUTO_PUBLISH === '1';
+const VERIFIED_ONLY = process.argv.includes('--verified-only');
+const VERIFIED_ADDITIONS_ONLY = process.argv.includes('--verified-additions-only');
 
 if (!global.fetch) {
   throw new Error('❌ Node.js 18以上で実行してください。global.fetch が使えません。');
@@ -55,6 +59,33 @@ function uniqueBy(items, keyFn) {
 async function main() {
   const { SUPABASE_URL, SUPABASE_SERVICE_KEY } = getSupabaseEnv();
   const supabase = createSupabaseClient({ requireServiceKey: !DRY_RUN });
+
+  const checkVerifiedIntake = async () => {
+    if (!AUTO_PUBLISH) {
+      console.log('公式照合・自動公開: disabled');
+      return [];
+    }
+    const { runVerifiedOfficialIntake } = await import('./shared/verifiedOfficialIntake.mjs');
+    const { officialIntakeTargets } = await import('./shared/officialIntakeCatalog.mjs');
+    const results = [];
+    for (const adapter of officialIntakeTargets(VERIFIED_ADDITIONS_ONLY)) {
+      let result;
+      try {
+        result = await runVerifiedOfficialIntake(supabase, { enabled: AUTO_PUBLISH, dryRun: DRY_RUN, adapter });
+      } catch {
+        result = { state: 'error', reasons: ['公式照合済み制度の登録処理に失敗しました。'] };
+      }
+      results.push(result);
+      console.log(`公式照合・自動公開: ${adapter.row.id} / ${result.state}${result.id ? ` / ID: ${result.id}` : ''}`);
+      for (const reason of result.reasons || []) console.log(`  確認事項: ${reason}`);
+    }
+    return results;
+  };
+  if (VERIFIED_ONLY || VERIFIED_ADDITIONS_ONLY) {
+    const results = await checkVerifiedIntake();
+    if (results.some(result => result.state === 'error')) process.exitCode = 1;
+    return;
+  }
 
   console.log('\n🚀 Jグランツ取込を開始します');
   console.log(`DRY_RUN: ${DRY_RUN ? 'ON（保存しない）' : 'OFF（Supabaseへ保存）'}`);
@@ -104,6 +135,11 @@ async function main() {
     inserted: 0,
     updated: 0,
     review_pending: 0,
+    draft_duplicates: 0,
+    draft_held: 0,
+    excluded_region: 0,
+    verified_published: 0,
+    verified_held: 0,
     skipped: 0,
     errors: 0,
   };
@@ -153,17 +189,21 @@ async function main() {
         console.log(`     URL: ${row.official_url}`);
 
         if (DRY_RUN) {
-          console.log('     🧪 DRY_RUNのため保存しません');
+          const triage = triageJgrantsDraft(row);
+          console.log(`     🧪 DRY_RUN: ${triage.state}${triage.reason ? ` / ${triage.reason}` : ''}（保存・既存行との照合なし）`);
           continue;
         }
 
-        const result = await upsertSubsidyBySource(supabase, row);
+        const { outcome, triage } = await upsertSubsidyBySource(supabase, row);
 
-        if (result === 'inserted') stats.inserted++;
-        if (result === 'review_pending') stats.review_pending++;
-        if (result === 'unchanged') stats.skipped++;
+        if (outcome === 'inserted') stats.inserted++;
+        if (outcome === 'review_pending') stats.review_pending++;
+        if (outcome === 'unchanged') stats.skipped++;
+        if (triage?.state === 'duplicate') stats.draft_duplicates++;
+        if (triage?.state === 'hold') stats.draft_held++;
+        if (triage?.state === 'excluded') stats.excluded_region++;
 
-        console.log(`     💾 ${result}`);
+        console.log(`     → ${outcome}${triage?.reason ? ` / ${triage.reason}` : ''}${triage?.duplicateId ? ` / 公開ID: ${triage.duplicateId}` : ''}`);
       }
     } catch (err) {
       stats.errors++;
@@ -171,6 +211,16 @@ async function main() {
     }
 
     await sleep(1000);
+  }
+
+  try {
+    const results = await checkVerifiedIntake();
+    stats.verified_published += results.filter(result => result.state === 'published').length;
+    stats.verified_held += results.filter(result => result.state === 'hold').length;
+    stats.errors += results.filter(result => result.state === 'error').length;
+  } catch (error) {
+    stats.errors++;
+    console.error(`公式照合・自動公開エラー: ${error.message}`);
   }
 
   console.log('\n==============================');

@@ -1,6 +1,7 @@
 const { createClient } = require('@supabase/supabase-js');
 const { sanitizeSubsidyRow } = require('./subsidySafety');
 const { JGRANTS_REVIEW_FIELDS, queueJgrantsReview } = require('./reviewInbox');
+const { triageJgrantsDraft, jgrantsTriageReviewFields } = require('./jgrantsTriage');
 
 function getSupabaseEnv() {
   const SUPABASE_URL =
@@ -64,13 +65,32 @@ async function upsertSubsidyBySource(supabase, row) {
   }
 
   if (existingRows?.length > 1) throw new Error('取得元IDが重複しています。既存行は変更しません。');
-  if (existingRows?.length === 1) return queueJgrantsReview(supabase, existingRows[0], safeRow);
+  if (existingRows?.length === 1) {
+    return { outcome: await queueJgrantsReview(supabase, existingRows[0], safeRow) };
+  }
 
+  const preliminary = triageJgrantsDraft(row);
+  if (preliminary.state === 'excluded') return { outcome: 'excluded', triage: preliminary };
+
+  const { data: sameTitle, error: matchError } = await supabase.from('subsidies')
+    .select('id,title,organization,municipality,region_text,application_end_date,official_url,source_url,crawl_status,is_active')
+    .eq('title', safeRow.title)
+    .in('crawl_status', ['published', 'draft'])
+    .order('id').limit(25);
+  if (matchError) throw new Error(`同名制度の照合に失敗しました: ${matchError.message}`);
+
+  const triage = sameTitle?.length === 25
+    ? { state: 'hold', reason: '同名制度が多数あるため、既存データとの照合が必要です。', duplicateId: null }
+    : triageJgrantsDraft(row, sameTitle || []);
+  const reviewFields = jgrantsTriageReviewFields(triage);
   const { error: insertError } = await supabase
     .from('subsidies')
     .insert([
       {
         ...safeRow,
+        ...reviewFields,
+        crawl_status: 'draft',
+        is_active: false,
         imported_at: new Date().toISOString(),
       },
     ]);
@@ -79,7 +99,7 @@ async function upsertSubsidyBySource(supabase, row) {
     throw new Error(`追加エラー: ${insertError.message}`);
   }
 
-  return 'inserted';
+  return { outcome: 'inserted', triage };
 }
 
 module.exports = {

@@ -10,6 +10,7 @@ import {
   explainAIMergeProtection,
 } from './adminAIMergeRules';
 import { buildPublishQualityWarningMessage } from './adminQualityChecks';
+import { isOutOfRegionDraft, OUT_OF_REGION_PUBLISH_MESSAGE } from './adminReviewFilters';
 
 import AdminEditHeader from './components/AdminEditHeader';
 import AdminAIAssistPanel from './components/AdminAIAssistPanel';
@@ -1208,6 +1209,10 @@ export default function AdminEditForm({
     }
 
     const isCurrentlyPublished = editForm.crawl_status === 'published';
+    if (!isCurrentlyPublished && isOutOfRegionDraft(editForm)) {
+      alert(OUT_OF_REGION_PUBLISH_MESSAGE);
+      return;
+    }
     const newStatus = isCurrentlyPublished ? 'draft' : 'published';
 
     const baseFixedEditForm = forceApplicationStatusByPeriod(editForm);

@@ -114,6 +114,11 @@ function parseSummaryFromLog(logText) {
     inserted: [/inserted\s*[:：]\s*(\d+)/i, /追加\s*[:：]\s*(\d+)/],
     updated: [/updated\s*[:：]\s*(\d+)/i, /更新\s*[:：]\s*(\d+)/],
     review_pending: [/review_pending\s*[:：]\s*(\d+)/i],
+    draft_duplicates: [/draft_duplicates\s*[:：]\s*(\d+)/i],
+    draft_held: [/draft_held\s*[:：]\s*(\d+)/i],
+    excluded_region: [/excluded_region\s*[:：]\s*(\d+)/i],
+    verified_published: [/verified_published\s*[:：]\s*(\d+)/i],
+    verified_held: [/verified_held\s*[:：]\s*(\d+)/i],
     skipped: [/skipped\s*[:：]\s*(\d+)/i, /スキップ\s*[:：]\s*(\d+)/],
     errors: [/errors\s*[:：]\s*(\d+)/i, /エラー\s*[:：]\s*(\d+)/],
   };
@@ -126,13 +131,17 @@ function parseSummaryFromLog(logText) {
   return summary;
 }
 
-function buildStatusPayload() {
+async function buildStatusPayload() {
   const status = readStatus();
   const latestLog = listLogFiles()[0] || null;
   const lock = readLock();
+  const autoPublish = process.env.JGRANTS_AUTO_PUBLISH === '1';
+  const targets = autoPublish ? (await import('./shared/officialIntakeCatalog.mjs')).officialIntakeCatalog : [];
 
   return {
     is_running: Boolean(lock),
+    auto_publish: autoPublish,
+    auto_publish_targets: targets.map(({ row }) => row.title),
     lock,
     current: status.current || null,
     lastRuns: status.lastRuns || {},
@@ -487,7 +496,7 @@ async function handleRequest(req, res) {
     const user = await authenticateRequest(req);
 
     if (req.method === 'GET' && pathname.endsWith('/status')) {
-      return sendJson(res, 200, buildStatusPayload(), req);
+      return sendJson(res, 200, await buildStatusPayload(), req);
     }
 
     if (req.method === 'POST' && pathname.endsWith('/run')) {

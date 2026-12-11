@@ -191,6 +191,7 @@ function shouldKeepForEhimePortal({ regionText, title, organization, keyword }) 
 
 module.exports = {
   EHIME_MUNICIPALITIES,
+  OTHER_PREFECTURES,
   detectMunicipality,
   containsEhimeOrShikoku,
   containsNationwide,
