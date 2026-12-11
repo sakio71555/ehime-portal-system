@@ -128,7 +128,10 @@ export default function AdminCollectionReviews({ accessToken }) {
 
   return (
     <main className="admin-collection">
-      <nav aria-label="管理画面の移動"><Link to="/admin">補助金管理</Link></nav>
+      <nav aria-label="管理画面の移動">
+        <Link to="/admin?tab=crawler">クローラー管理</Link>{' / '}
+        <Link to="/admin">補助金管理</Link>
+      </nav>
       <header className="collection-heading">
         <h1>公式資料の収集レビュー</h1>
         <label>対象制度
@@ -146,7 +149,7 @@ export default function AdminCollectionReviews({ accessToken }) {
       {latest && <>
         <section className="collection-section">
           <h2>{programs[target]} <span className="collection-state">{states[latest.state]}</span></h2>
-          <p>自動公開の仮判定：{approvalStates.has(latest.state) ? '自動公開せず、人の承認へ' : '自動公開の対象外'}</p>
+          <p>{latest.state === 'pending' ? '公開方式：管理者の承認後に反映' : '公開方式：自動公開なし'}</p>
           {latest.hold_reasons.length > 0 && <ul className="collection-warning">{latest.hold_reasons.map((reason, index) => <li key={index}>{reason}</li>)}</ul>}
           {latest.decision_reason && <p>差し戻し理由：{latest.decision_reason}</p>}
           {latest.revision_note && <p>修正メモ：{latest.revision_note}</p>}

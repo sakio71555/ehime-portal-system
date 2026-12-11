@@ -1,5 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from './lib/supabaseClient';
+import { recentUnreviewedSources } from './adminReviewFilters';
+import AdminOperationsHeader from './AdminOperationsHeader';
+import './AdminCrawler.css';
 
 const API_BASE =
   import.meta.env.VITE_CRAWLER_ADMIN_API_BASE || '/api/admin/crawler';
@@ -7,34 +10,23 @@ const API_BASE =
 const TARGETS = [
   {
     id: 'all',
-    label: '全体クロール開始',
-    description: '通常クローラー → Jグランツ取込の順に実行します。',
-    color: '#2563eb',
+    title: '全体クロール',
+    label: '全体を収集',
+    description: '公式サイトとJグランツ',
   },
   {
     id: 'official',
-    label: '通常クローラー開始',
-    description: '自治体・支援機関公式ページをクロールします。',
-    color: '#0f766e',
+    title: '公式サイト',
+    label: '公式サイトを収集',
+    description: '自治体・支援機関',
   },
   {
     id: 'jgrants',
-    label: 'Jグランツ取込開始',
-    description: 'Jグランツ由来の補助金データを取り込みます。',
-    color: '#7c3aed',
+    title: 'Jグランツ',
+    label: 'Jグランツを取り込む',
+    description: '補助金電子申請システム',
   },
 ];
-
-const navLinkStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  padding: '0 16px',
-  color: '#9ca3af',
-  textDecoration: 'none',
-  fontSize: '15px',
-  borderBottom: '3px solid transparent',
-  whiteSpace: 'nowrap',
-};
 
 function formatDateTime(value) {
   if (!value) return '未実行';
@@ -43,6 +35,7 @@ function formatDateTime(value) {
   if (Number.isNaN(date.getTime())) return '未実行';
 
   return date.toLocaleString('ja-JP', {
+    timeZone: 'Asia/Tokyo',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -58,72 +51,74 @@ function statusLabel(status) {
   return '未実行';
 }
 
-function statusColor(status) {
-  if (status === 'success') return '#059669';
-  if (status === 'failed') return '#dc2626';
-  if (status === 'running') return '#2563eb';
-  return '#6b7280';
-}
-
-function SummaryPill({ label, value }) {
+function RunHistory({ lastRuns }) {
+  const metrics = { inserted: '新規下書き', updated: '更新', review_pending: '取込差分', skipped: 'スキップ', errors: 'エラー' };
   return (
-    <span
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '4px',
-        padding: '5px 9px',
-        borderRadius: '999px',
-        backgroundColor: '#f8fafc',
-        border: '1px solid #e5e7eb',
-        color: '#374151',
-        fontSize: '12px',
-        fontWeight: '700',
-      }}
-    >
-      {label}: {value ?? '-'}
-    </span>
+    <section className="crawler-section crawler-history" aria-labelledby="crawler-history-title">
+      <h2 id="crawler-history-title">前回の実行結果</h2>
+      <ul className="crawler-run-list">
+        {TARGETS.map(target => {
+          const run = lastRuns[target.id];
+          return <li key={target.id}>
+            <div className="crawler-run-heading">
+              <strong>{target.title}</strong>
+              <span className="crawler-status" data-tone={run?.status}>{statusLabel(run?.status)}</span>
+              {run && <span className="crawler-time">{formatDateTime(run.finishedAt || run.startedAt)}</span>}
+            </div>
+            {run && <dl className="crawler-metrics">{Object.entries(metrics)
+              .filter(([key]) => run.summary?.[key] != null)
+              .map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{run.summary[key]}</dd></div>)}</dl>}
+            {run?.error && <p className="crawler-error">{run.error}</p>}
+          </li>;
+        })}
+      </ul>
+    </section>
   );
 }
 
-function RunStatusCard({ title, run }) {
-  const summary = run?.summary || {};
-
+function Workflow() {
   return (
-    <div
-      style={{
-        backgroundColor: 'white',
-        border: '1px solid #e5e7eb',
-        borderRadius: '12px',
-        padding: '18px',
-        boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', marginBottom: '10px' }}>
-        <h3 style={{ margin: 0, fontSize: '16px', color: '#111827' }}>{title}</h3>
-        <span style={{ color: statusColor(run?.status), fontSize: '13px', fontWeight: '800' }}>
-          {statusLabel(run?.status)}
-        </span>
+    <section className="crawler-workflow" aria-labelledby="crawler-workflow-title">
+      <div className="crawler-workflow-heading">
+        <h2 id="crawler-workflow-title">収集後の確認</h2>
+        <span className="crawler-policy">手動承認</span>
       </div>
-      <p style={{ margin: '0 0 6px', color: '#4b5563', fontSize: '13px' }}>
-        前回実行: {formatDateTime(run?.finishedAt || run?.startedAt)}
-      </p>
-      <p style={{ margin: '0 0 12px', color: '#6b7280', fontSize: '12px', wordBreak: 'break-all' }}>
-        ログ: {run?.logFile || 'なし'}
-      </p>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-        <SummaryPill label="inserted" value={summary.inserted} />
-        <SummaryPill label="updated" value={summary.updated} />
-        {summary.review_pending != null && <SummaryPill label="差分候補" value={summary.review_pending} />}
-        <SummaryPill label="skipped" value={summary.skipped} />
-        <SummaryPill label="errors" value={summary.errors} />
+      <div className="crawler-workflow-grid">
+        <section>
+          <h3>新規の下書き</h3>
+          <a className="crawler-primary-link" href="/admin?view=drafts&review=unchecked">未確認を開く</a>
+          <div className="crawler-queue-links">
+            <a href="/admin?view=drafts&review=held">保留</a>
+            <a href="/admin?view=drafts&review=duplicates">重複候補</a>
+            <a href="/admin?view=archived">募集終了</a>
+          </div>
+        </section>
+        <section>
+          <h3>公式資料の収集レビュー</h3>
+          <div className="crawler-scope">今治市の創業支援・松野町の利子補給</div>
+          <a className="crawler-primary-link" href="/admin/collection-review">根拠・差分を確認</a>
+        </section>
       </div>
-      {run?.error && (
-        <p style={{ margin: '12px 0 0', color: '#b91c1c', fontSize: '12px', lineHeight: 1.6 }}>
-          {run.error}
-        </p>
-      )}
-    </div>
+    </section>
+  );
+}
+
+function SourceInbox({ sources }) {
+  return (
+      <section className="crawler-section crawler-source-inbox" aria-labelledby="crawler-sources-title">
+        <h2 id="crawler-sources-title">既存制度の取込差分 <span>直近</span></h2>
+        {!sources && <p role="status">取込差分を読み込み中…</p>}
+        {sources?.error && <p role="alert">取込差分を取得できませんでした。状態を更新して再確認してください。</p>}
+        {sources && !sources.error && !sources.items.length && <p>直近の未確認差分はありません。</p>}
+        {!!sources?.items.length && <ul className="crawler-source-list">
+          {sources.items.map(row => <li key={row.id}>
+            <a href={'/admin?subsidy=' + encodeURIComponent(row.subsidy_id)}>
+              {row.subsidy?.title || '制度 ID ' + row.subsidy_id}
+            </a>
+            <span>{row.kind === 'jgrants' ? 'Jグランツ' : '公式資料'} / {formatDateTime(row.observed_at)}</span>
+          </li>)}
+        </ul>}
+      </section>
   );
 }
 
@@ -132,21 +127,15 @@ export default function AdminCrawler() {
   const [loading, setLoading] = useState(true);
   const [runningTarget, setRunningTarget] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [statusError, setStatusError] = useState('');
+  const [sources, setSources] = useState(null);
+  const [sourceRefresh, setSourceRefresh] = useState(0);
 
   const isRunning = Boolean(status?.is_running);
   const lastRuns = status?.lastRuns || {};
   const latestLogTail = status?.latestLog?.tail || '';
 
-  const targetMap = useMemo(
-    () => ({
-      all: lastRuns.all,
-      official: lastRuns.official,
-      jgrants: lastRuns.jgrants,
-    }),
-    [lastRuns]
-  );
-
-  const getAuthHeaders = async () => {
+  const getAuthHeaders = useCallback(async () => {
     if (!supabase) throw new Error('Supabase接続情報が設定されていません。');
 
     const { data, error } = await supabase.auth.getSession();
@@ -159,36 +148,62 @@ export default function AdminCrawler() {
       Authorization: `Bearer ${accessToken}`,
       'Content-Type': 'application/json',
     };
-  };
+  }, []);
 
-  const fetchStatus = async () => {
-    setErrorMessage('');
-
+  const fetchStatus = useCallback(async (signal) => {
     try {
       const headers = await getAuthHeaders();
-      const response = await fetch(`${API_BASE}/status`, { headers });
+      const response = await fetch(`${API_BASE}/status`, { headers, signal });
       const payload = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         throw new Error(payload.message || 'クローラー状態の取得に失敗しました。');
       }
+      if (typeof payload.is_running !== 'boolean') {
+        throw new Error('クローラー状態を確認できませんでした。');
+      }
 
-      setStatus(payload);
+      if (!signal?.aborted) {
+        setStatus(payload);
+        setStatusError('');
+      }
     } catch (error) {
-      setErrorMessage(error.message);
+      if (!signal?.aborted) setStatusError(error.message);
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
-  };
+  }, [getAuthHeaders]);
 
   useEffect(() => {
-    fetchStatus();
-    const timer = window.setInterval(fetchStatus, 15000);
-    return () => window.clearInterval(timer);
-  }, []);
+    const request = new AbortController();
+    const poll = () => fetchStatus(request.signal);
+    poll();
+    const timer = window.setInterval(poll, 15000);
+    return () => {
+      request.abort();
+      window.clearInterval(timer);
+    };
+  }, [fetchStatus]);
+
+  useEffect(() => {
+    const request = new AbortController();
+    async function loadSources() {
+      try {
+        const { data, error } = await supabase.from('subsidy_review_inbox')
+          .select('id,subsidy_id,kind,state,source_url,observed_at,reviewed_at,subsidy:subsidies(title)')
+          .order('id', { ascending: false }).limit(80).abortSignal(request.signal);
+        if (error) throw error;
+        if (!request.signal.aborted) setSources({ items: recentUnreviewedSources(data || []) });
+      } catch {
+        if (!request.signal.aborted) setSources({ error: true, items: [] });
+      }
+    }
+    loadSources();
+    return () => request.abort();
+  }, [sourceRefresh, lastRuns.all?.finishedAt, lastRuns.official?.finishedAt, lastRuns.jgrants?.finishedAt]);
 
   const runCrawler = async (target) => {
-    if (isRunning) return;
+    if (isRunning || runningTarget || !status || statusError) return;
 
     setRunningTarget(target);
     setErrorMessage('');
@@ -220,111 +235,61 @@ export default function AdminCrawler() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#f3f4f6', fontFamily: 'sans-serif' }}>
-      <header style={{ backgroundColor: '#111827', color: 'white', padding: '0 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '64px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '32px', height: '100%', minWidth: 0 }}>
-          <h1 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', whiteSpace: 'nowrap' }}>⚙️ 管理ダッシュボード</h1>
-          <nav style={{ display: 'flex', height: '100%', overflowX: 'auto' }}>
-            <a href="/admin" style={navLinkStyle}>📊 補助金データ更新</a>
-            <a href="/admin?tab=experts" style={navLinkStyle}>🤝 専門家管理</a>
-            <a href="/admin?tab=columns" style={navLinkStyle}>📝 コラム管理</a>
-            <a href="/admin?tab=features" style={navLinkStyle}>⭐ 特集記事制作</a>
-            <a href="/admin?tab=expert-articles" style={navLinkStyle}>💬 専門家記事</a>
-            <div style={{ ...navLinkStyle, color: 'white', fontWeight: 'bold', borderBottom: '3px solid #38bdf8', backgroundColor: '#1f2937' }}>
-              🛠 クローラー管理
+    <div className="admin-crawler">
+      <AdminOperationsHeader active="crawler" onLogout={handleLogout} sidebar />
+
+      <main className="crawler-content">
+        <header className="crawler-overview">
+          <div>
+            <h1>クローラー管理</h1>
+            <div className="crawler-overview-labels">
+              <span className="crawler-status" role="status" data-tone={statusError ? 'failed' : isRunning ? 'running' : status ? 'success' : undefined}>
+                {statusError ? '状態取得エラー' : loading ? '状態を取得中' : isRunning ? '実行中' : '待機中'}
+              </span>
+              <span>自動公開なし</span>
             </div>
-          </nav>
+          </div>
+          <button className="crawler-button" type="button" disabled={loading} onClick={() => {
+            fetchStatus();
+            setSourceRefresh(value => value + 1);
+          }}>状態を更新</button>
+        </header>
+
+        {statusError && <p role="alert" className="crawler-error">{statusError}</p>}
+        {errorMessage && <p role="alert" className="crawler-error">{errorMessage}</p>}
+
+        <div className="crawler-layout">
+            <section className="crawler-section crawler-commands" aria-labelledby="crawler-run-title">
+              <h2 id="crawler-run-title">収集を実行</h2>
+              <ul className="crawler-command-list">
+                {TARGETS.map(target => (
+                  <li key={target.id}>
+                    <div><h3>{target.title}</h3><span>{target.description}</span></div>
+                    <button
+                      className={'crawler-button' + (target.id === 'all' ? ' crawler-button-primary' : '')}
+                      type="button"
+                      onClick={() => runCrawler(target.id)}
+                      disabled={isRunning || Boolean(runningTarget) || !status || Boolean(statusError)}
+                    >
+                      {runningTarget === target.id ? '開始中…' : target.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          <Workflow />
+          <RunHistory lastRuns={lastRuns} />
         </div>
-        <button onClick={handleLogout} style={{ backgroundColor: 'transparent', color: '#ef4444', border: '1px solid #ef4444', padding: '6px 16px', borderRadius: '4px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold', flexShrink: 0 }}>
-          ログアウト
-        </button>
-      </header>
 
-      <main style={{ maxWidth: '1120px', margin: '32px auto', padding: '0 24px' }}>
-        <section style={{ backgroundColor: 'white', borderRadius: '14px', padding: '28px', boxShadow: '0 4px 10px rgba(15, 23, 42, 0.06)', border: '1px solid #e5e7eb', marginBottom: '24px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '20px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-            <div>
-              <h2 style={{ margin: '0 0 8px', fontSize: '22px', color: '#111827' }}>🛠 クローラー管理</h2>
-              <p style={{ margin: 0, color: '#4b5563', fontSize: '14px', lineHeight: 1.7 }}>
-                本番VPS上の通常クローラーとJグランツ取込を手動実行します。
-                クローラー実行中はブラウザを閉じても処理はサーバー側で継続します。
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={fetchStatus}
-              disabled={loading}
-              style={{
-                padding: '10px 14px',
-                borderRadius: '8px',
-                border: '1px solid #d1d5db',
-                backgroundColor: 'white',
-                color: '#374151',
-                fontWeight: '700',
-                cursor: loading ? 'not-allowed' : 'pointer',
-              }}
-            >
-              状態を更新
-            </button>
+        <SourceInbox sources={sources} />
+
+        <details className="crawler-log" open={Boolean(isRunning)}>
+          <summary>最新ログ <span>末尾100行</span></summary>
+          <div className="crawler-log-body">
+            <p>{status?.latestLog?.file || 'ログなし'}</p>
+            <pre>{latestLogTail || 'まだ表示できるログがありません。'}</pre>
           </div>
-
-          {errorMessage && (
-            <div style={{ marginTop: '18px', padding: '12px 14px', borderRadius: '8px', border: '1px solid #fecaca', backgroundColor: '#fef2f2', color: '#991b1b', fontSize: '13px', lineHeight: 1.6 }}>
-              {errorMessage}
-            </div>
-          )}
-
-          {isRunning && (
-            <div style={{ marginTop: '18px', padding: '14px 16px', borderRadius: '10px', border: '1px solid #fde68a', backgroundColor: '#fffbeb', color: '#92400e', fontSize: '14px', lineHeight: 1.7, fontWeight: '700' }}>
-              現在クローラーを実行中です。完了までしばらくお待ちください。
-              {status?.lock?.logFile ? ` 最新ログ: ${status.lock.logFile}` : ''}
-            </div>
-          )}
-        </section>
-
-        <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-          {TARGETS.map((target) => (
-            <div key={target.id} style={{ backgroundColor: 'white', border: '1px solid #e5e7eb', borderRadius: '12px', padding: '20px', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)' }}>
-              <h3 style={{ margin: '0 0 8px', color: '#111827', fontSize: '17px' }}>{target.label}</h3>
-              <p style={{ margin: '0 0 16px', color: '#6b7280', fontSize: '13px', lineHeight: 1.6 }}>{target.description}</p>
-              <button
-                type="button"
-                onClick={() => runCrawler(target.id)}
-                disabled={isRunning || Boolean(runningTarget)}
-                style={{
-                  width: '100%',
-                  border: 'none',
-                  borderRadius: '8px',
-                  padding: '12px 14px',
-                  backgroundColor: isRunning || runningTarget ? '#94a3b8' : target.color,
-                  color: 'white',
-                  fontWeight: '800',
-                  cursor: isRunning || runningTarget ? 'not-allowed' : 'pointer',
-                }}
-              >
-                {runningTarget === target.id ? '開始中...' : target.label}
-              </button>
-            </div>
-          ))}
-        </section>
-
-        <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-          <RunStatusCard title="前回の全体クロール" run={targetMap.all} />
-          <RunStatusCard title="前回の通常クローラー" run={targetMap.official} />
-          <RunStatusCard title="前回のJグランツ取込" run={targetMap.jgrants} />
-        </section>
-
-        <section style={{ backgroundColor: '#0f172a', color: '#e5e7eb', borderRadius: '12px', padding: '18px', boxShadow: '0 4px 10px rgba(15, 23, 42, 0.12)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', color: 'white' }}>最新ログ末尾100行</h3>
-            <span style={{ color: '#cbd5e1', fontSize: '12px', wordBreak: 'break-all' }}>
-              {status?.latestLog?.file || 'ログなし'}
-            </span>
-          </div>
-          <pre style={{ margin: 0, maxHeight: '520px', overflow: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word', lineHeight: 1.6, fontSize: '12px', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' }}>
-            {latestLogTail || 'まだ表示できるログがありません。'}
-          </pre>
-        </section>
+        </details>
       </main>
     </div>
   );

@@ -3,7 +3,9 @@ import AdminListItem from './AdminListItem';
 import AdminDuplicateModal from './AdminDuplicateModal';
 import AdminEditForm, { buildAutoTaggedPublishForm } from './AdminEditForm';
 import AdminBatchScraperModal from './AdminBatchScraperModal';
+import AdminOperationsHeader from './AdminOperationsHeader';
 import { supabase } from './lib/supabaseClient';
+import { draftReviewState, readAdminDataView } from './adminReviewFilters';
 import {
   QUALITY_FILTERS,
   buildPublishQualityWarningMessage,
@@ -104,16 +106,18 @@ const buildAdminReviewPublishWarning = (item) => [
   .join('\n');
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState('drafts'); 
+  const [initialView] = useState(() => readAdminDataView(window.location.search));
+  const [activeTab, setActiveTab] = useState(initialView.tab);
   const [drafts, setDrafts] = useState([]);
   const [publishedItems, setPublishedItems] = useState([]);
   const [archivedItems, setArchivedItems] = useState([]); 
   const [refreshCounter, setRefreshCounter] = useState(0);
   const [sortBy, setSortBy] = useState('fetched_at_desc'); 
-  const [reviewFilter, setReviewFilter] = useState('all');
+  const [reviewFilter, setReviewFilter] = useState(initialView.review);
   const [qualityFilter, setQualityFilter] = useState('all');
   
   const [editingItem, setEditingItem] = useState(null); 
+  const [openItemError, setOpenItemError] = useState(false);
   const [duplicateGroups, setDuplicateGroups] = useState([]);
   const [showDuplicateModal, setShowDuplicateModal] = useState(false);
   const [showBatchModal, setShowBatchModal] = useState(false);
@@ -132,6 +136,28 @@ export default function AdminDashboard() {
     };
     fetchAllData();
   }, [refreshCounter]); 
+
+  useEffect(() => {
+    if (!initialView.subsidyId) return undefined;
+    const request = new AbortController();
+    async function openSubsidy() {
+      try {
+        const { data, error } = await supabase.from('subsidies').select('*')
+          .eq('id', initialView.subsidyId).abortSignal(request.signal).maybeSingle();
+        if (error || !data) throw new Error('Subsidy could not be loaded');
+        if (!request.signal.aborted) setEditingItem(data);
+      } catch {
+        if (!request.signal.aborted) setOpenItemError(true);
+      }
+    }
+    openSubsidy();
+    return () => request.abort();
+  }, [initialView.subsidyId]);
+
+  function changeTab(tab) {
+    setActiveTab(tab);
+    if (tab !== 'drafts' && reviewFilter === 'unchecked') setReviewFilter('all');
+  }
 
   const getSortedItems = (items) => {
     const sorted = [...items];
@@ -155,8 +181,8 @@ export default function AdminDashboard() {
 
   const getVisibleItems = (items) => {
     let sortedItems = getSortedItems(items);
-    if (reviewFilter === 'review_notes') {
-      sortedItems = sortedItems.filter(hasAdminReviewNote);
+    if (reviewFilter !== 'all') {
+      sortedItems = sortedItems.filter(item => draftReviewState(item) === reviewFilter);
     }
     if (qualityFilter !== 'all') {
       sortedItems = sortedItems.filter((item) => matchesQualityFilter(item, qualityFilter));
@@ -477,7 +503,16 @@ export default function AdminDashboard() {
       : activeTab === 'published'
         ? publishedItems
         : archivedItems;
-  const currentReviewCount = currentTabItems.filter(hasAdminReviewNote).length;
+  const reviewLabels = {
+    all: '確認状態：すべて',
+    unchecked: '未確認',
+    held: activeTab === 'drafts' ? '保留（管理メモあり）' : '管理メモあり',
+    duplicates: '重複候補',
+  };
+  const reviewCounts = currentTabItems.reduce((counts, item) => {
+    counts[draftReviewState(item)]++;
+    return counts;
+  }, { unchecked: 0, held: 0, duplicates: 0 });
   const currentQualityIssueCount = currentTabItems.filter((item) => getQualityIssues(item).length > 0).length;
   const currentQualityFilter = QUALITY_FILTERS.find((filter) => filter.value === qualityFilter);
   const currentQualityFilterCount = currentTabItems.filter((item) =>
@@ -490,36 +525,10 @@ export default function AdminDashboard() {
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#f3f4f6', fontFamily: 'sans-serif' }}>
       
-      <header style={{ backgroundColor: '#111827', color: 'white', padding: '0 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '64px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '32px', height: '100%' }}>
-          <h1 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold' }}>⚙️ 管理ダッシュボード</h1>
-          <nav style={{ display: 'flex', height: '100%' }}>
-            <div style={{ display: 'flex', alignItems: 'center', padding: '0 16px', color: 'white', fontSize: '15px', fontWeight: 'bold', borderBottom: '3px solid #2563eb', backgroundColor: '#1f2937' }}>
-              📊 補助金データ更新
-            </div>
-            <a href="/admin?tab=experts" style={{ display: 'flex', alignItems: 'center', padding: '0 16px', color: '#9ca3af', textDecoration: 'none', fontSize: '15px', borderBottom: '3px solid transparent' }}>
-              🤝 専門家管理
-            </a>
-            <a href="/admin?tab=columns" style={{ display: 'flex', alignItems: 'center', padding: '0 16px', color: '#9ca3af', textDecoration: 'none', fontSize: '15px', borderBottom: '3px solid transparent' }}>
-              📝 コラム管理
-            </a>
-            <a href="/admin?tab=expert-articles" style={{ display: 'flex', alignItems: 'center', padding: '0 16px', color: '#9ca3af', textDecoration: 'none', fontSize: '15px', borderBottom: '3px solid transparent' }}>
-              💬 専門家記事
-            </a>
-            <a href="/admin?tab=crawler" style={{ display: 'flex', alignItems: 'center', padding: '0 16px', color: '#9ca3af', textDecoration: 'none', fontSize: '15px', borderBottom: '3px solid transparent' }}>
-              🛠 クローラー管理
-            </a>
-            <a href="/admin/collection-review" style={{ display: 'flex', alignItems: 'center', padding: '0 16px', color: '#9ca3af', textDecoration: 'none', fontSize: '15px', borderBottom: '3px solid transparent' }}>
-              収集レビュー
-            </a>
-          </nav>
-        </div>
-        <button onClick={handleLogout} style={{ backgroundColor: 'transparent', color: '#ef4444', border: '1px solid #ef4444', padding: '6px 16px', borderRadius: '4px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold' }}>
-          ログアウト
-        </button>
-      </header>
+      <AdminOperationsHeader active="subsidies" onLogout={handleLogout} />
 
       <div style={{ maxWidth: '1000px', margin: '32px auto', padding: '0 24px' }}>
+        {openItemError && <p role="alert">指定された補助金データを開けませんでした。</p>}
         
         {showDuplicateModal && (
           <AdminDuplicateModal
@@ -535,9 +544,9 @@ export default function AdminDashboard() {
           <AdminBatchScraperModal supabase={supabase} onClose={() => setShowBatchModal(false)} onRefresh={() => setRefreshCounter(prev => prev + 1)} />
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-          <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#111827', margin: 0 }}>📊 補助金データ管理</h2>
-          <div style={{ display: 'flex', gap: '12px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+          <h1 style={{ fontSize: '20px', fontWeight: 'bold', color: '#111827', margin: 0 }}>補助金データ管理</h1>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
             <button
               onClick={handleBackfillPublishedTags}
               disabled={isBackfillingTags}
@@ -571,38 +580,34 @@ export default function AdminDashboard() {
         ) : (
           <>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: '2px solid #e5e7eb', paddingBottom: '16px', flexWrap: 'wrap', gap: '16px' }}>
-              <div style={{ display: 'flex', gap: '16px' }}>
-                <button onClick={() => setActiveTab('drafts')} style={{ backgroundColor: 'transparent', border: 'none', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer', color: activeTab === 'drafts' ? '#2563eb' : '#6b7280', borderBottom: activeTab === 'drafts' ? '3px solid #2563eb' : 'none', paddingBottom: '8px', marginBottom: '-18px' }}>📝 承認待ち ({drafts.length})</button>
-                <button onClick={() => setActiveTab('published')} style={{ backgroundColor: 'transparent', border: 'none', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer', color: activeTab === 'published' ? '#059669' : '#6b7280', borderBottom: activeTab === 'published' ? '3px solid #059669' : 'none', paddingBottom: '8px', marginBottom: '-18px' }}>✅ 公開中 ({publishedItems.length})</button>
-                <button onClick={() => setActiveTab('archived')} style={{ backgroundColor: 'transparent', border: 'none', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer', color: activeTab === 'archived' ? '#d97706' : '#6b7280', borderBottom: activeTab === 'archived' ? '3px solid #d97706' : 'none', paddingBottom: '8px', marginBottom: '-18px' }}>📁 募集終了 ({archivedItems.length})</button>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                <button onClick={() => changeTab('drafts')} aria-pressed={activeTab === 'drafts'} style={{ backgroundColor: 'transparent', border: 'none', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer', color: activeTab === 'drafts' ? '#2563eb' : '#6b7280', borderBottom: activeTab === 'drafts' ? '3px solid #2563eb' : 'none', minHeight: 44 }}>📝 承認待ち ({drafts.length})</button>
+                <button onClick={() => changeTab('published')} aria-pressed={activeTab === 'published'} style={{ backgroundColor: 'transparent', border: 'none', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer', color: activeTab === 'published' ? '#059669' : '#6b7280', borderBottom: activeTab === 'published' ? '3px solid #059669' : 'none', minHeight: 44 }}>✅ 公開中 ({publishedItems.length})</button>
+                <button onClick={() => changeTab('archived')} aria-pressed={activeTab === 'archived'} style={{ backgroundColor: 'transparent', border: 'none', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer', color: activeTab === 'archived' ? '#d97706' : '#6b7280', borderBottom: activeTab === 'archived' ? '3px solid #d97706' : 'none', minHeight: 44 }}>📁 募集終了 ({archivedItems.length})</button>
               </div>
 
               <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-                <button
-                  onClick={() =>
-                    setReviewFilter((current) =>
-                      current === 'review_notes' ? 'all' : 'review_notes'
-                    )
-                  }
+                <select
+                  aria-label="確認状態"
+                  value={reviewFilter}
+                  onChange={event => setReviewFilter(event.target.value)}
                   style={{
                     padding: '8px 12px',
+                    minHeight: 44,
                     borderRadius: '6px',
-                    border: reviewFilter === 'review_notes' ? '1px solid #f59e0b' : '1px solid #d1d5db',
-                    backgroundColor: reviewFilter === 'review_notes' ? '#fffbeb' : 'white',
-                    color: reviewFilter === 'review_notes' ? '#92400e' : '#374151',
+                    border: reviewFilter !== 'all' ? '1px solid #f59e0b' : '1px solid #d1d5db',
+                    backgroundColor: reviewFilter !== 'all' ? '#fffbeb' : 'white',
+                    color: '#374151',
                     fontSize: '14px',
                     fontWeight: 'bold',
                     cursor: 'pointer',
                   }}
                 >
-                  {reviewFilter === 'review_notes' ? '⚠ 重複候補のみ表示中' : `⚠ 重複候補のみ (${currentReviewCount})`}
-                </button>
-
-                {reviewFilter === 'review_notes' && (
-                  <span style={{ backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '999px', color: '#92400e', fontSize: '12px', fontWeight: 'bold', padding: '6px 10px' }}>
-                    {currentReviewCount}件に絞り込み中
-                  </span>
-                )}
+                  <option value="all">{reviewLabels.all}</option>
+                  {activeTab === 'drafts' && <option value="unchecked">{reviewLabels.unchecked} ({reviewCounts.unchecked})</option>}
+                  <option value="held">{reviewLabels.held} ({reviewCounts.held})</option>
+                  <option value="duplicates">{reviewLabels.duplicates} ({reviewCounts.duplicates})</option>
+                </select>
 
                 <select
                   value={qualityFilter}
@@ -630,7 +635,7 @@ export default function AdminDashboard() {
               </div>
             </div>
 
-            {reviewFilter === 'review_notes' && (
+            {reviewFilter !== 'all' && (
               <div
                 style={{
                   backgroundColor: '#fffbeb',
@@ -648,7 +653,7 @@ export default function AdminDashboard() {
                   flexWrap: 'wrap',
                 }}
               >
-                <span>⚠ 重複候補のみ表示中：{currentReviewCount}件</span>
+                <span>{reviewLabels[reviewFilter]}：{reviewCounts[reviewFilter]}件</span>
                 <button
                   type="button"
                   onClick={() => setReviewFilter('all')}

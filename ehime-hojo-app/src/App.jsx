@@ -17,6 +17,7 @@ const AdminCollectionReviews = React.lazy(() => import('./AdminCollectionReviews
 
 // 管理画面の振り分け用ラッパー（元のロジックをキープ）
 function AdminRouter({ session }) {
+  const { pathname, search } = useLocation();
   if (!session) return <Login />;
   if (session.user?.app_metadata?.portal_role !== 'admin' || session.user?.is_anonymous) {
     return (
@@ -26,9 +27,9 @@ function AdminRouter({ session }) {
       </main>
     );
   }
-  const searchParams = new URLSearchParams(window.location.search);
+  const searchParams = new URLSearchParams(search);
   const tab = searchParams.get('tab');
-  if (tab === 'collection-review' || window.location.pathname === '/admin/collection-review') {
+  if (tab === 'collection-review' || pathname === '/admin/collection-review') {
     return (
       <React.Suspense fallback={<p role="status">収集レビューを読み込み中…</p>}>
         <AdminCollectionReviews accessToken={session.access_token} />
