@@ -340,6 +340,20 @@ const formatIsoDateToJapanese = (value) => {
 
 const buildStatus = getApplicationStatus;
 
+const readExplicitDeadlineTime = (period, start, end) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(end)) return '';
+  const match = period.normalize('NFKC').match(
+    /^(?:(\d{4}年\d{1,2}月\d{1,2}日)\s*(?:から|[~〜])\s*)?(\d{4}年\d{1,2}月\d{1,2}日)\s*([01]?\d|2[0-3])(?::([0-5]\d)|時(?:\s*([0-5]?\d)分)?)\s*(?:まで)?\s*(?:\(日本時間\))?$/
+  );
+  if (!match) return '';
+
+  const toIsoDate = (date) => date.split(/[年月日]/).filter(Boolean)
+    .map((part, index) => index === 0 ? part : part.padStart(2, '0')).join('-');
+  const [, statedStart, statedEnd, hour, clockMinute, japaneseMinute] = match;
+  if (toIsoDate(statedEnd) !== end || (statedStart && start && toIsoDate(statedStart) !== start)) return '';
+  return `${hour.padStart(2, '0')}:${(clockMinute || japaneseMinute || '0').padStart(2, '0')}`;
+};
+
 const buildApplicationPeriod = (subsidy) => {
   const start = firstNonEmpty(subsidy, [
     'application_start_date',
@@ -353,21 +367,19 @@ const buildApplicationPeriod = (subsidy) => {
     'end_at',
   ]);
 
-  if (start && end) {
-    return `${formatIsoDateToJapanese(start)}から${formatIsoDateToJapanese(
-      end
-    )}まで`;
-  }
-
-  if (start) return `${formatIsoDateToJapanese(start)}から`;
-  if (end) return `${formatIsoDateToJapanese(end)}まで`;
-
   const raw = firstNonEmpty(subsidy, [
     'application_period_text',
     'application_period',
     'period_text',
     'deadline',
   ]);
+
+  if (end) {
+    const time = readExplicitDeadlineTime(raw, start, end);
+    const endLabel = `${formatIsoDateToJapanese(end)}${time ? ` ${time}` : ''}まで`;
+    return start ? `${formatIsoDateToJapanese(start)}から${endLabel}` : endLabel;
+  }
+  if (start) return `${formatIsoDateToJapanese(start)}から`;
 
   if (!raw) return '公式ページをご確認ください。';
 
