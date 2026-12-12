@@ -3,7 +3,7 @@ import { cityLinks, directoryPath, PAGE_SIZE } from '../src/directory.js';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
-import { STATIC_SEO_COLUMNS } from '../src/staticSeoColumns.js';
+import { STATIC_SEO_COLUMNS, columnSourceDate } from '../src/staticSeoColumns.js';
 
 const SITE_URL = normalizeSiteUrl(
   process.env.VITE_SITE_URL ||
@@ -60,6 +60,7 @@ export const STATIC_ROUTES = [
   { path: '/features', changefreq: 'weekly', priority: '0.85' },
   ...STATIC_SEO_COLUMNS.map((column) => ({
     path: `/column/${column.slug}`,
+    lastmod: column.updated_at,
     changefreq: 'monthly',
     priority: '0.75',
   })),
@@ -235,7 +236,7 @@ async function fetchAllPublishedColumns(supabase) {
 
     const { data, error } = await supabase
       .from('portal_columns')
-      .select('slug, published_at')
+      .select('slug, updated_at, content')
       .eq('is_published', true)
       .order('slug', { ascending: true })
       .range(from, to);
@@ -314,6 +315,7 @@ export async function buildPublicArtifacts(supabase) {
   ).map((route) =>
     toUrlEntry({
       loc: buildUrl(route.path),
+      lastmod: route.lastmod,
       changefreq: route.changefreq,
       priority: route.priority,
     })
@@ -343,6 +345,7 @@ export async function buildPublicArtifacts(supabase) {
     .map((item) =>
       toUrlEntry({
         loc: buildUrl(`/column/${encodeURIComponent(item.slug)}`),
+        lastmod: item.updated_at || columnSourceDate(item.content),
         changefreq: 'monthly',
         priority: '0.7',
       })

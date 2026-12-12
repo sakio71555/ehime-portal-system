@@ -29,7 +29,11 @@ test('application states remain distinct and do not infer deadlines from interes
 test('live sitemap, built route map and HTTP routing use the same public rows', async () => {
   const rows = new Map([
     ['portal_subsidies', [{ id: 1108, title: '公開中の詳細', crawl_status: 'published', is_active: true, duplicate_of_id: null }]],
-    ['portal_columns', [{ slug: 'adobe-creative-cloud-pro-hojokin-designer' }]],
+    ['portal_columns', [
+      { slug: 'adobe-creative-cloud-pro-hojokin-designer' },
+      { slug: 'corrected', content: '<p>資料照合日：2026-12-12</p>' },
+      { slug: 'old', content: '<p>締切：2026-12-12</p>' },
+    ]],
     ['portal_expert_articles', []],
   ]);
   let databaseUnavailable = false;
@@ -46,6 +50,8 @@ test('live sitemap, built route map and HTTP routing use the same public rows', 
     return query;
   } };
   const { xml, routeMap } = await buildPublicArtifacts(db);
+  assert.match(xml, /\/column\/corrected<\/loc>\s*<lastmod>2026-12-12<\/lastmod>/);
+  assert.doesNotMatch(xml, /\/column\/old<\/loc>\s*<lastmod>/);
   assert.equal((xml.match(/<loc>[^<]*\/subsidy\/1108<\/loc>/g) || []).length, 1);
   assert.equal((xml.match(/<loc>[^<]*\/column\/adobe-creative-cloud-pro-hojokin-designer<\/loc>/g) || []).length, 1);
   assert.match(routeMap, /\/subsidy\/1108 1;/);

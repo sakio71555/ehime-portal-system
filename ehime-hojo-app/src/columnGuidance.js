@@ -45,10 +45,10 @@ const guide = 'https://www.pref.ehime.jp/page/61933.html';
 // These are navigation and reading notes, not citations for the original author's claims.
 export const readingNotes = new Map([
   ['leather-industry-subsidy-2026', ['単独の申請か団体・グループの申請かを最初に分け、代表者と各参加者が負担する費用を整理しましょう。', ['/feature/manufacturing', '製造業向け特集']]],
-  ['uwajima-competitive-strengthening-subsidy', ['出展料と旅費は分けて見積もり、申込み日と支払日のどちらが要件に関係するか市に確認しましょう。', ['/subsidy/1761', '宇和島市企業競争力強化支援事業補助金']]],
+  ['uwajima-competitive-strengthening-subsidy', ['工業用の給水契約ごとに、年間の使用量と各月の基本使用量を超えた分を分けて確認しましょう。', ['/subsidy/1761', '宇和島市企業競争力強化支援事業補助金']]],
   ['ehime-industrial-waste-subsidy', ['事業全体の予算と、事業者ごとの補助限度額は別です。年度と支援の区分を照合してください。', waste, wasteSource, '愛媛県の募集結果・交付要綱']],
   ['energy-efficiency-subsidy-ehime', ['更新前後の消費電力を、同じ稼働時間と生産量で比べられるようにしましょう。', energy]],
-  ['koumuten-kensetsugyou-hojyokin', ['施主が申請する住宅改修費と、工務店が申請する設備費を混同しないようにしましょう。', construction]],
+  ['koumuten-kensetsugyou-hojyokin', ['登録事業者が申請し施主に還元する住宅の補助と、工務店自身の設備投資への補助を区別しましょう。', construction]],
   ['individual-business-subsidies', ['屋号だけで判断せず、募集要領の対象者に個人事業主が含まれるか、開業日の証明に何が必要かを確認しましょう。', sole]],
   ['ehime-startup-subsidies', ['開業前と開業後で選べる支援が変わります。事業所を置く市町ごとに、開業届と契約の時期を整理しましょう。', ['/subsidy/852', '今治市の創業支援の例'], 'https://www.city.imabari.ehime.jp/sangyou/startup', '今治市の創業支援案内']],
   ['subsidy-grant-difference', ['名称だけで返済や審査の有無は判断せず、交付要件・申請先・支払時期を比べてください。', business]],

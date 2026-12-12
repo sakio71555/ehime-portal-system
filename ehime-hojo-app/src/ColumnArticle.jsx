@@ -6,7 +6,7 @@ import { Helmet } from 'react-helmet-async';
 import Header from './Header';
 import Footer from './Footer';
 import { supabase } from './lib/supabaseClient';
-import { getStaticSeoColumnBySlug } from './staticSeoColumns';
+import { columnSourceDate, getStaticSeoColumnBySlug } from './staticSeoColumns';
 
 const ALLOWED_TAGS = new Set([
   'H2',
@@ -335,7 +335,8 @@ export default function ColumnArticle() {
   }
 
   const publishedDate = formatDate(column.published_at || column.created_at);
-  const reviewedDate = column.reviewed_at ? formatDate(column.reviewed_at) : '';
+  const sourceDate = columnSourceDate(column.content);
+  const modified = column.updated_at || sourceDate || column.reviewed_at;
   const pageTitle = column.append_site_name === false
     ? column.seo_title || column.title
     : `${column.seo_title || column.title} | 愛媛の補助金ポータル`;
@@ -347,7 +348,7 @@ export default function ColumnArticle() {
       column.meta_description ||
       '愛媛県内の事業者向けに、補助金・助成金に関するお役立ち情報をお届けします。',
     datePublished: column.published_at || column.created_at || undefined,
-    dateModified: column.reviewed_at || column.updated_at || column.published_at || column.created_at || undefined,
+    dateModified: modified || column.published_at || column.created_at || undefined,
     author: {
       '@type': 'Organization',
       name: 'えひめ補助金ポータル編集部',
@@ -526,11 +527,11 @@ export default function ColumnArticle() {
                 </div>
                 <p style={{ margin: 0 }}>
                   掲載している情報は、AIを活用して収集・整理した情報をもとに作成しています。制度内容は変更される場合があります。申請前には、必ず公式ページ、自治体窓口、実施機関で最新情報をご確認ください。
-                  {reviewedDate ? ` 最終確認日: ${reviewedDate}` : ' 公開日時点の参考情報です。現在の受付状況は公式案内をご確認ください。'}
+                  {modified ? ` 記事更新日: ${formatDate(modified)}` : ' 公開日時点の参考情報です。'}
                 </p>
               </div>
 
-              {guidance && <aside className="support-office">
+              {guidance && !sourceDate && <aside className="support-office">
                 <strong>読み進める前に</strong>
                 <p>{guidance.text}</p>
                 <Link to={guidance.path}>{guidance.label}</Link>
