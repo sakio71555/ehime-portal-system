@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { usePublicSnapshot } from './publicSnapshot';
-import { useParams, useNavigate } from 'react-router-dom';
+import { columnGuidance, editorialColumn } from './columnGuidance';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Header from './Header';
 import Footer from './Footer';
@@ -112,7 +113,7 @@ export default function ColumnArticle() {
   const navigate = useNavigate();
 
   const snapshot = usePublicSnapshot();
-  const [column, setColumn] = useState(() => snapshot ? getStaticSeoColumnBySlug(slug) || snapshot.columns.find(row => row.slug === slug) : null);
+  const [original, setColumn] = useState(() => snapshot ? getStaticSeoColumnBySlug(slug) || snapshot.columns.find(row => row.slug === slug) : null);
   const [loading, setLoading] = useState(() => snapshot ? false : true);
 
   useEffect(() => {
@@ -171,6 +172,8 @@ export default function ColumnArticle() {
     };
   }, [snapshot, slug]);
 
+  const column = useMemo(() => editorialColumn(original), [original]);
+  const guidance = columnGuidance(column?.slug);
   const sanitizedContent = useMemo(() => {
     return sanitizeHtml(column?.content || '');
   }, [column?.content]);
@@ -523,9 +526,16 @@ export default function ColumnArticle() {
                 </div>
                 <p style={{ margin: 0 }}>
                   掲載している情報は、AIを活用して収集・整理した情報をもとに作成しています。制度内容は変更される場合があります。申請前には、必ず公式ページ、自治体窓口、実施機関で最新情報をご確認ください。
-                  {reviewedDate ? ` 最終確認日: ${reviewedDate}` : ''}
+                  {reviewedDate ? ` 最終確認日: ${reviewedDate}` : ' 公開日時点の参考情報です。現在の受付状況は公式案内をご確認ください。'}
                 </p>
               </div>
+
+              {guidance && <aside className="support-office">
+                <strong>読み進める前に</strong>
+                <p>{guidance.text}</p>
+                <Link to={guidance.path}>{guidance.label}</Link>
+                <a href={guidance.url}>{guidance.source}</a>
+              </aside>}
 
               {sanitizedContent ? (
                 <div

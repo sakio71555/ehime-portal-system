@@ -4,14 +4,11 @@ import { cityLinks, directoryPath, directoryRows, PAGE_SIZE } from './directory'
 import SEO from './components/SEO';
 import SubsidyCard from './SubsidyCard';
 import InternalSeoLinks from './components/InternalSeoLinks';
-import {
-  getPurposeTagList,
-  getItemRegionCategories,
-  isItemOpen,
-} from './portalHelpers';
+import { isItemOpen } from './portalHelpers';
+import { audience } from './landingSelection';
 
 const SEO_TITLE =
-  '愛媛県の補助金・助成金・給付金一覧【2026年最新】個人・事業者向け';
+  '愛媛県の補助金・助成金・給付金一覧｜個人・事業者向け';
 
 const SEO_DESCRIPTION =
   '愛媛県で利用できる補助金・助成金・給付金を、個人向け・事業者向け・市町村別・目的別に探せます。';
@@ -65,6 +62,7 @@ function Directory({ rows, page }) {
 }
 
 const purposeLinks = [
+  { label: '世帯向け給付金・商品券', to: '/purpose/benefits' },
   { label: '住宅・リフォーム', to: '/purpose/housing' },
   { label: '創業・起業', to: '/purpose/startup' },
   { label: '設備投資', to: '/feature/energy-equipment' },
@@ -72,58 +70,6 @@ const purposeLinks = [
   { label: '子育て・医療・福祉', to: '/purpose/childcare' },
   { label: '農業・漁業', to: '/feature/agriculture' },
 ];
-
-const personalKeywords = [
-  '子育て',
-  '医療',
-  '福祉',
-  '住宅',
-  'リフォーム',
-  '移住',
-  '給付金',
-  '支援金',
-  '助成',
-];
-
-const businessKeywords = [
-  '創業',
-  '起業',
-  '設備',
-  '販路',
-  'DX',
-  'IT',
-  '省エネ',
-  '事業者',
-  '中小企業',
-  '個人事業主',
-];
-
-function getSearchableText(item) {
-  return [
-    item?.title,
-    item?.organization,
-    item?.summary,
-    item?.overview,
-    item?.description,
-    item?.region_text,
-    item?.region,
-    item?.prefecture,
-    item?.municipality,
-    item?.target_entities,
-    item?.target_expenses,
-    Array.isArray(item?.purposes) ? item.purposes.join(' ') : item?.purposes,
-    Array.isArray(item?.tags) ? item.tags.join(' ') : item?.tags,
-    Array.isArray(item?.target_entities_arr) ? item.target_entities_arr.join(' ') : '',
-    Array.isArray(item?.target_expenses_arr) ? item.target_expenses_arr.join(' ') : '',
-    Array.isArray(item?.industries) ? item.industries.join(' ') : item?.industries,
-    Array.isArray(item?.industry_tags) ? item.industry_tags.join(' ') : item?.industry_tags,
-    getPurposeTagList(item).join(' '),
-    getItemRegionCategories(item).join(' '),
-  ]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
-}
 
 function getNewArrivalTimestamp(item) {
   const candidates = [
@@ -148,10 +94,6 @@ function getNewArrivalTimestamp(item) {
   return Number(item?.id || 0);
 }
 
-function matchesAnyKeyword(item, keywords) {
-  const text = getSearchableText(item);
-  return keywords.some((keyword) => text.includes(keyword.toLowerCase()));
-}
 
 function LinkTile({ to, children }) {
   return (
@@ -205,11 +147,11 @@ export default function EhimeSubsidyPage({ items = [], loading = false, colors }
   }, [items]);
 
   const personalItems = useMemo(() => {
-    return openItems.filter((item) => matchesAnyKeyword(item, personalKeywords));
+    return openItems.filter((item) => audience(item) === 'personal');
   }, [openItems]);
 
   const businessItems = useMemo(() => {
-    return openItems.filter((item) => matchesAnyKeyword(item, businessKeywords));
+    return openItems.filter((item) => audience(item) === 'business');
   }, [openItems]);
 
   const shownOpenItems = openItems.slice(0, 6);
@@ -410,7 +352,7 @@ export default function EhimeSubsidyPage({ items = [], loading = false, colors }
         </section>
 
         <section style={sectionStyle}>
-          <h2 style={sectionTitleStyle}>市町村別の補助金</h2>
+          <h2 id="cities" style={sectionTitleStyle}>市町村別の補助金</h2>
           <p style={{ ...textStyle, marginBottom: '18px' }}>
             松山市、今治市、宇和島市など、愛媛県内の市町村ごとに利用できる補助金・助成金・給付金を探せます。
           </p>
@@ -469,6 +411,12 @@ export default function EhimeSubsidyPage({ items = [], loading = false, colors }
         </section>
 
         {rows.length > 0 && <Directory rows={rows} page={1} />}
+        <section className="support-results" id="share">
+          <h2>地域の相談窓口・メディアの方へ</h2>
+          <p>相談者に制度を紹介するときは、<a href="#cities">市町別一覧</a>や<Link to="/features">業種別特集</Link>のURLをご利用ください。個別の募集を紹介する場合は、制度名と実施機関、確認日を添え、公式の募集案内にもリンクしてください。</p>
+          <p>紹介文の例：えひめ補助金ポータルでは、愛媛県内の給付金や事業者向けの支援制度を市町別・目的別に探せます。</p>
+          <a href="https://ehime-hojokin.jp/ehime-subsidy/">https://ehime-hojokin.jp/ehime-subsidy/</a>
+        </section>
         <InternalSeoLinks />
       </main>
     </>

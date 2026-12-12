@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { directoryPath, PAGE_SIZE } from '../src/directory.js';
+import { cityLinks, directoryPath, PAGE_SIZE } from '../src/directory.js';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
@@ -47,16 +47,7 @@ export const STATIC_ROUTES = [
   { path: '/expert-articles', changefreq: 'weekly', priority: '0.75' },
   { path: '/beginners', changefreq: 'monthly', priority: '0.7' },
   { path: '/columns', changefreq: 'weekly', priority: '0.8' },
-  { path: '/area/matsuyama', changefreq: 'daily', priority: '0.85' },
-  { path: '/area/imabari', changefreq: 'daily', priority: '0.85' },
-  { path: '/area/niihama', changefreq: 'daily', priority: '0.85' },
-  { path: '/area/uwajima', changefreq: 'daily', priority: '0.85' },
-  { path: '/area/seiyo', changefreq: 'daily', priority: '0.85' },
-  { path: '/area/yawatahama', changefreq: 'daily', priority: '0.85' },
-  { path: '/area/saijo', changefreq: 'daily', priority: '0.85' },
-  { path: '/area/ozu', changefreq: 'daily', priority: '0.85' },
-  { path: '/area/shikokuchuo', changefreq: 'daily', priority: '0.85' },
-  { path: '/area/kumakogen', changefreq: 'daily', priority: '0.85' },
+  ...cityLinks.map(({to}) => ({ path: to, changefreq: 'daily', priority: '0.85' })),
   { path: '/purpose/startup', changefreq: 'daily', priority: '0.85' },
   { path: '/purpose/energy-saving', changefreq: 'daily', priority: '0.85' },
   { path: '/purpose/digital', changefreq: 'daily', priority: '0.85' },
@@ -93,12 +84,9 @@ function escapeXml(value) {
 }
 
 function toIsoDate(value) {
-  if (!value) return new Date().toISOString().slice(0, 10);
-
+  if (!value) return null;
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return new Date().toISOString().slice(0, 10);
-
-  return date.toISOString().slice(0, 10);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
 }
 
 function buildUrl(pathname) {
@@ -157,9 +145,9 @@ function buildSubsidyRouteMap(subsidies) {
 }
 
 function toUrlEntry({ loc, lastmod, changefreq = 'weekly', priority = '0.6' }) {
+  const modified = toIsoDate(lastmod);
   return `  <url>
-    <loc>${escapeXml(loc)}</loc>
-    <lastmod>${escapeXml(toIsoDate(lastmod))}</lastmod>
+    <loc>${escapeXml(loc)}</loc>${modified ? '\n    <lastmod>' + modified + '</lastmod>' : ''}
     <changefreq>${escapeXml(changefreq)}</changefreq>
     <priority>${escapeXml(priority)}</priority>
   </url>`;
@@ -320,14 +308,12 @@ export function createPortalDeliveryClient() {
 }
 
 export async function buildPublicArtifacts(supabase) {
-  const today = new Date().toISOString().slice(0, 10);
 
   const staticEntries = STATIC_ROUTES.filter((route) =>
     isIndexableSitemapPath(route.path)
   ).map((route) =>
     toUrlEntry({
       loc: buildUrl(route.path),
-      lastmod: today,
       changefreq: route.changefreq,
       priority: route.priority,
     })
@@ -338,14 +324,13 @@ export async function buildPublicArtifacts(supabase) {
   const indexableSubsidies = subsidies.filter(isIndexableSubsidy);
   const routeMap = buildSubsidyRouteMap(indexableSubsidies);
   for (let page = 2; page <= Math.ceil(indexableSubsidies.length / PAGE_SIZE); page++) {
-    staticEntries.push(toUrlEntry({ loc: buildUrl(directoryPath(page)), lastmod: today, changefreq: 'daily', priority: '0.6' }));
+    staticEntries.push(toUrlEntry({ loc: buildUrl(directoryPath(page)), changefreq: 'daily', priority: '0.6' }));
   }
 
   const subsidyEntries = indexableSubsidies
     .map((item) =>
       toUrlEntry({
         loc: buildUrl(`/subsidy/${item.id}`),
-        lastmod: item.fetched_at || today,
         changefreq: 'weekly',
         priority: '0.8',
       })
@@ -358,7 +343,6 @@ export async function buildPublicArtifacts(supabase) {
     .map((item) =>
       toUrlEntry({
         loc: buildUrl(`/column/${encodeURIComponent(item.slug)}`),
-        lastmod: item.published_at || today,
         changefreq: 'monthly',
         priority: '0.7',
       })
@@ -371,7 +355,7 @@ export async function buildPublicArtifacts(supabase) {
     .map((item) =>
       toUrlEntry({
         loc: buildUrl(`/expert-articles/${encodeURIComponent(item.slug)}`),
-        lastmod: item.published_at || item.updated_at || today,
+        lastmod: item.updated_at || item.published_at,
         changefreq: 'monthly',
         priority: '0.7',
       })

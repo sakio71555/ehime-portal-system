@@ -2,18 +2,14 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { getFeaturePageBySlug } from '../featurePages';
 
-const areaLinks = [
-  { label: '松山市の補助金', to: '/area/matsuyama' },
-  { label: '今治市の補助金', to: '/area/imabari' },
-  { label: '新居浜市の補助金', to: '/area/niihama' },
-  { label: '西予市の補助金', to: '/area/seiyo' },
-  { label: '宇和島市の補助金', to: '/area/uwajima' },
-  { label: '四国中央市の補助金', to: '/area/shikokuchuo' },
-  { label: '西条市の補助金', to: '/area/saijo' },
-  { label: '大洲市の補助金', to: '/area/ozu' },
-];
+import { cityLinks } from '../directory';
+
+const areaLinks = cityLinks.map(({label, to}) => ({label: label + 'の補助金', to}));
 
 const purposeLinks = [
+  { label: '給付金・商品券', to: '/purpose/benefits' },
+  { label: '子育て・出産', to: '/purpose/childcare' },
+  { label: '住宅・移住', to: '/purpose/housing' },
   { label: '創業・起業に使える補助金', to: '/purpose/startup' },
   { label: '個人事業主向け補助金', to: '/purpose/sole-proprietor' },
   { label: '省エネ・設備投資向け補助金', to: '/purpose/energy-saving' },

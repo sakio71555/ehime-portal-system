@@ -3,6 +3,9 @@ import { publicRow } from './officialCorrections';
 import { usePublicSnapshot } from './publicSnapshot';
 import { Link, Routes, Route, useLocation } from 'react-router-dom';
 import TopPage from './TopPage';
+import { cityLinks } from './directory';
+import { filterItemsForLanding } from './landingSelection';
+import { AudienceLinks, CityDirectory, PriorityOffices, SupportMatches } from './SupportNavigation';
 import EhimeSubsidyPage from './EhimeSubsidyPage';
 import ExpertsPage from './ExpertsPage';
 import BeginnersPage from './BeginnersPage';
@@ -90,78 +93,12 @@ function buildBreadcrumbJsonLd(items) {
   };
 }
 
-const AREA_LANDING_PAGES = [
-  {
-    slug: 'matsuyama',
-    region: '松山市',
-    title: '松山市の補助金・助成金・給付金一覧',
-    description:
-      '松山市で利用できる補助金・助成金・給付金・支援金をまとめています。創業、設備投資、販路開拓、IT導入、個人向け支援などの制度を確認できます。',
-  },
-  {
-    slug: 'imabari',
-    region: '今治市',
-    title: '今治市の給付金・補助金・助成金一覧｜2026年・令和8年の支援制度',
-    description:
-      '今治市で利用できる給付金、補助金、助成金、支援金を2026年・令和8年の最新情報確認に役立つよう整理しています。事業者向け支援、個人向け給付金、子育て支援、商品券関連制度などを公式情報とあわせて確認できます。',
-  },
-  {
-    slug: 'niihama',
-    region: '新居浜市',
-    title: '新居浜市の補助金・助成金・給付金一覧',
-    description:
-      '新居浜市の中小企業・個人事業主・個人向け補助金、助成金、給付金、支援制度を探せます。設備投資、創業、雇用、デジタル化などの制度確認に役立ちます。',
-  },
-  {
-    slug: 'uwajima',
-    region: '宇和島市',
-    title: '宇和島市の補助金・助成金・給付金一覧',
-    description:
-      '宇和島市で利用できる補助金・助成金・給付金・支援制度を整理しています。事業者向け支援、農業・水産業、移住・定住、個人向け助成を確認できます。',
-  },
-  {
-    slug: 'seiyo',
-    region: '西予市',
-    title: '西予市の補助金・助成金・給付金一覧',
-    description:
-      '西予市で利用できる補助金・助成金・給付金・支援制度を掲載しています。創業、設備投資、農業、移住・定住、子育て支援などの制度確認に役立ちます。',
-  },
-  {
-    slug: 'yawatahama',
-    region: '八幡浜市',
-    title: '八幡浜市の補助金・助成金・給付金一覧',
-    description:
-      '八幡浜市で利用できる補助金・助成金・給付金・支援制度をまとめています。事業者支援、設備投資、販路開拓、移住・定住、個人向け助成を確認できます。',
-  },
-  {
-    slug: 'saijo',
-    region: '西条市',
-    title: '西条市の補助金・助成金・給付金一覧',
-    description:
-      '西条市で利用できる補助金・助成金・給付金・支援制度を探せます。創業、設備投資、省エネ、農業、子育て、住宅関連支援の確認に役立ちます。',
-  },
-  {
-    slug: 'ozu',
-    region: '大洲市',
-    title: '大洲市の補助金・助成金・給付金一覧',
-    description:
-      '大洲市で利用できる補助金・助成金・給付金・支援制度をまとめています。創業、設備投資、販路開拓、移住・定住、住宅、子育て関連支援を確認できます。',
-  },
-  {
-    slug: 'shikokuchuo',
-    region: '四国中央市',
-    title: '四国中央市の補助金・助成金・給付金一覧',
-    description:
-      '四国中央市で利用できる補助金・助成金・給付金・支援制度を探せます。事業者向け支援、設備投資、省エネ、創業、子育て、住宅関連支援の確認に役立ちます。',
-  },
-  {
-    slug: 'kumakogen',
-    region: '久万高原町',
-    title: '久万高原町の給付金・商品券・補助金一覧',
-    description:
-      '久万高原町で利用できる暮らし応援商品券、給付金、補助金、助成金、支援制度を探せます。町の公式情報を確認しながら、個人向け・事業者向けの支援制度を整理できます。',
-  },
-];
+const AREA_LANDING_PAGES = cityLinks.map(city => ({
+  ...city, region: city.label,
+  title: city.label + 'の給付金・補助金一覧｜個人・世帯と事業者別',
+  h1: city.label + 'の給付金・補助金一覧',
+  description: city.label + 'の支援制度を受付状況別に掲載。' + city.guide,
+}));
 
 const PURPOSE_LANDING_PAGES = [
   {
@@ -239,10 +176,10 @@ const PURPOSE_LANDING_PAGES = [
   },
   {
     slug: 'benefits',
-    title: '愛媛県の給付金・補助金・助成金｜非課税世帯・商品券・支援金',
-    description:
-      '愛媛県内で利用できる給付金、補助金、助成金、支援金、商品券関連制度を探せます。非課税世帯向け支援、物価高騰対策、事業者向け支援などを対象地域や申請期間とあわせて確認できます。',
-    keywords: ['給付金', '支援金', '補助金', '助成金', '非課税世帯', '商品券', '物価高騰'],
+    h1: '愛媛県の給付金・商品券一覧',
+    title: '愛媛県の給付金・商品券一覧｜個人・世帯向けの生活支援',
+    description: '愛媛県内の世帯向け給付金・支援金・商品券を掲載。非課税世帯などの対象条件、基準日の住所、申請が必要かどうかをお住まいの市町で確認しましょう。',
+    keywords: ['給付金'],
   },
   {
     slug: 'childcare',
@@ -259,72 +196,6 @@ const PURPOSE_LANDING_PAGES = [
     keywords: ['住宅', '空き家', '移住', '定住', '耐震', 'リフォーム', '住宅改修'],
   },
 ];
-
-function getSearchableText(item) {
-  return [
-    item?.title,
-    item?.organization,
-    item?.summary,
-    item?.overview,
-    item?.description,
-    item?.region_text,
-    item?.region,
-    item?.prefecture,
-    item?.municipality,
-    item?.target_entities,
-    item?.target_expenses,
-    Array.isArray(item?.purposes) ? item.purposes.join(' ') : item?.purposes,
-    Array.isArray(item?.tags) ? item.tags.join(' ') : item?.tags,
-    Array.isArray(item?.target_entities_arr) ? item.target_entities_arr.join(' ') : '',
-    Array.isArray(item?.target_expenses_arr) ? item.target_expenses_arr.join(' ') : '',
-    Array.isArray(item?.industries) ? item.industries.join(' ') : item?.industries,
-    Array.isArray(item?.industry_tags) ? item.industry_tags.join(' ') : item?.industry_tags,
-    getPurposeTagList(item).join(' '),
-  ]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
-}
-
-function filterItemsForLanding(items, page, type) {
-  if (type === 'area') {
-    return items.filter((item) => {
-      const regions = getItemRegionCategories(item);
-      return regions.includes(page.region) || getSearchableText(item).includes(page.region);
-    });
-  }
-
-  if (type === 'feature') {
-    const featureKeywords = getFeatureKeywords(page).map((keyword) =>
-      String(keyword).toLowerCase()
-    );
-
-    return items.filter((item) => {
-      const text = getSearchableText(item);
-      const purposeTags = getPurposeTagList(item);
-      const industryTags = Array.isArray(item?.industries)
-        ? item.industries
-        : String(item?.industries || '')
-            .split(/[,\s、]+/)
-            .filter(Boolean);
-
-      const hasPurposeMatch = (page.purposeTags || []).some((tag) =>
-        purposeTags.includes(tag)
-      );
-      const hasIndustryMatch = (page.industryTags || []).some((tag) =>
-        industryTags.includes(tag)
-      );
-      const hasKeywordMatch = featureKeywords.some((keyword) => text.includes(keyword));
-
-      return hasPurposeMatch || hasIndustryMatch || hasKeywordMatch;
-    });
-  }
-
-  return items.filter((item) => {
-    const text = getSearchableText(item);
-    return page.keywords.some((keyword) => text.includes(keyword.toLowerCase()));
-  });
-}
 
 function FeatureListPage({ items, loading, colors }) {
   const featureCounts = useMemo(() => {
@@ -525,11 +396,7 @@ function FeatureListPage({ items, loading, colors }) {
 }
 
 function SeoLandingPage({ page, type, items, loading, colors }) {
-  const landingItems = useMemo(() => {
-    return filterItemsForLanding(items, page, type)
-      .filter(isItemOpen)
-      .sort((a, b) => getNewArrivalTimestamp(b) - getNewArrivalTimestamp(a));
-  }, [items, page, type]);
+  const matches = useMemo(() => filterItemsForLanding(items, page, type), [items, page, type]);
 
   const canonical =
     type === 'area'
@@ -539,7 +406,6 @@ function SeoLandingPage({ page, type, items, loading, colors }) {
         : `/purpose/${page.slug}`;
   const breadcrumbName =
     type === 'area' ? '地域から探す' : type === 'feature' ? '特集から探す' : '目的から探す';
-  const shownItems = landingItems.slice(0, 12);
   const heading = page.h1 || page.heading || page.title;
   const leadText = page.leadText || page.description;
   const featureKeywords = type === 'feature' ? getFeatureKeywords(page) : [];
@@ -553,7 +419,7 @@ function SeoLandingPage({ page, type, items, loading, colors }) {
   return (
     <>
       <SEO
-        title={type === 'feature' ? page.seoTitle || page.title : `${page.title}｜事業者向け支援制度`}
+        title={type === 'feature' ? page.seoTitle || page.title : page.title}
         description={page.description}
         canonical={canonical}
         type={type === 'feature' && page.contentHtml ? 'article' : 'website'}
@@ -571,7 +437,7 @@ function SeoLandingPage({ page, type, items, loading, colors }) {
               }),
           buildBreadcrumbJsonLd([
             { name: 'ホーム', path: '/' },
-            { name: breadcrumbName, path: canonical },
+            { name: breadcrumbName, path: type === 'feature' ? '/features' : '/ehime-subsidy/' },
             { name: page.title, path: canonical },
           ]),
         ]}
@@ -597,49 +463,23 @@ function SeoLandingPage({ page, type, items, loading, colors }) {
 
           <p
             className="landing-page-description"
-            style={{
-              maxWidth: '760px',
-              margin: '0 auto',
-              color: colors.textSub,
-              fontSize: '15px',
-              lineHeight: 1.8,
-            }}
+            style={{ maxWidth: '760px', margin: '0 auto', color: '#465b5a', fontSize: '15px', lineHeight: 1.8 }}
           >
-            {page.description}
+            {type === 'area' ? page.region + 'の制度を個人・世帯向けと事業者向けに分け、受付時期が不明なものや終了分を別に掲載しています。' : page.description}
           </p>
         </section>
 
-        <section style={{ marginBottom: '32px' }}>
-          <div className="title-section">
-            <p style={{ color: colors.textSub, fontSize: '15px', margin: 0 }}>
-              募集中の補助金・助成金
-              <span
-                style={{
-                  fontWeight: 'bold',
-                  fontSize: '24px',
-                  color: colors.primary,
-                  padding: '0 4px',
-                }}
-              >
-                {landingItems.length}
-              </span>
-              件
-            </p>
-
-            <Link
-              to={`/search?keyword=${encodeURIComponent(searchKeyword || page.title)}`}
-              rel="nofollow"
-              style={{
-                color: colors.primary,
-                fontSize: '14px',
-                fontWeight: 'bold',
-                textDecoration: 'none',
-              }}
-            >
-              一覧検索でさらに絞り込む →
+        {loading ? <p role="status">制度を読み込んでいます…</p> : <>
+          {page.slug === 'benefits' && <PriorityOffices />}
+          <SupportMatches rows={matches} area={type === 'area' ? page : null} />
+          {page.slug === 'benefits' && <CityDirectory items={matches} />}
+          <p className="support-results">
+            <Link to={'/search?keyword=' + encodeURIComponent(searchKeyword || page.title)} rel="nofollow">
+              「{searchKeyword || page.title}」で全制度を検索 →
             </Link>
-          </div>
-        </section>
+          </p>
+          {type === 'area' && <AudienceLinks />}
+        </>}
 
         {type === 'feature' && (
           <section
@@ -725,33 +565,6 @@ function SeoLandingPage({ page, type, items, loading, colors }) {
             className="feature-article-card"
             dangerouslySetInnerHTML={{ __html: page.contentHtml }}
           />
-        )}
-
-        {loading ? (
-          <div style={{ textAlign: 'center', padding: '80px 0', color: colors.textSub }}>
-            データを読み込んでいます...
-          </div>
-        ) : shownItems.length > 0 ? (
-          <div className="card-grid">
-            {shownItems.map((item) => (
-              <SubsidyCard key={item.id} item={item} />
-            ))}
-          </div>
-        ) : (
-          <div
-            style={{
-              textAlign: 'center',
-              padding: '56px 24px',
-              backgroundColor: 'white',
-              border: `1px solid ${colors.border}`,
-              borderRadius: '16px',
-              color: colors.textSub,
-            }}
-          >
-            {type === 'feature'
-              ? '現在、この特集に該当する補助金・助成金は確認中です。関連する目的別ページや地域別ページもご確認ください。'
-              : '現在、この条件で募集中の補助金は見つかりませんでした。関連する制度は一覧検索から確認できます。'}
-          </div>
         )}
 
         {type === 'feature' && relatedFeatures.length > 0 && (

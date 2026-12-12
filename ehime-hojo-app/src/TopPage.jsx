@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { usePublicSnapshot } from './publicSnapshot';
+import { AudienceLinks } from './SupportNavigation';
 import { Link, useNavigate } from 'react-router-dom';
 import { getTopFeaturePages } from './featurePages';
 import FeatureIcon from './components/FeatureIcon';
@@ -1042,7 +1043,7 @@ export default function TopPage({ recentSubsidies, latestColumns }) {
           backgroundColor: '#ffffff',
         }}
       >
-        {/* 3つの大きなボタン */}
+        <AudienceLinks />
         <div
           className="top-action-grid"
           style={{

@@ -12,6 +12,7 @@ export default function Footer() {
     { label: 'シミュレーター', page: 'simulator' },
     { label: 'お役立ちコラム', page: 'columns' },
     { label: 'はじめての方へ', page: 'beginners' },
+    { label: '地域の相談窓口・メディアの方へ', page: 'ehime-subsidy/#share' },
   ];
 
   return (
