@@ -106,6 +106,20 @@ function isoDate(value) {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date ? date : '';
 }
 
+export const readExplicitDeadlineTime = (period, start, end) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(end)) return '';
+  const match = period.normalize('NFKC').match(
+    /^(?:(\d{4}年\d{1,2}月\d{1,2}日)\s*(?:から|[~〜])\s*)?(\d{4}年\d{1,2}月\d{1,2}日)\s*([01]?\d|2[0-3])(?::([0-5]\d)|時(?:\s*([0-5]?\d)分)?)\s*(?:まで)?\s*(?:\(日本時間\))?$/
+  );
+  if (!match) return '';
+
+  const toIsoDate = (date) => date.split(/[年月日]/).filter(Boolean)
+    .map((part, index) => index === 0 ? part : part.padStart(2, '0')).join('-');
+  const [, statedStart, statedEnd, hour, clockMinute, japaneseMinute] = match;
+  if (toIsoDate(statedEnd) !== end || (statedStart && start && toIsoDate(statedStart) !== start)) return '';
+  return `${hour.padStart(2, '0')}:${(clockMinute || japaneseMinute || '0').padStart(2, '0')}`;
+};
+
 export const getApplicationStatus = (item, now = new Date()) => {
   if (!item) return '要確認';
   const stated = String(item.application_status || '').trim();
@@ -122,6 +136,10 @@ export const getApplicationStatus = (item, now = new Date()) => {
   if ((item.application_start_date && !start) || (item.application_end_date && !end) ||
       (start && end && start > end)) return '要確認';
   if (end && end < today) return '受付終了';
+  if (end && end === today) {
+    const cutoff = readExplicitDeadlineTime(period, start, end);
+    if (cutoff && now >= new Date(end + 'T' + cutoff + ':00+09:00')) return '受付終了';
+  }
   if ((start && start > today) || /^(予告|未開始|申請受付前)$/.test(stated)) return '予告';
   if ((start && end) || (openStatus.test(stated) && (end || /随時(?:受付|募集|申請)/.test(period)))) return '公募中';
   return '要確認';

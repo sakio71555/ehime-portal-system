@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   getApplicationStatus,
   getPurposeTagList,
@@ -72,13 +73,8 @@ const getTitleText = (item) => {
   return `${organization}：${title}`;
 };
 
-const getIsCompactCard = () => {
-  if (typeof window === 'undefined') return false;
-  return window.matchMedia('(max-width: 960px)').matches;
-};
-
 const useCompactSubsidyCard = () => {
-  const [isCompact, setIsCompact] = useState(getIsCompactCard);
+  const [isCompact, setIsCompact] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -117,19 +113,15 @@ export default function SubsidyCard({ item }) {
   const statusColor = statusLabel === '公募中' ? '#0f7b6c' : '#475569';
 
   const titleText = getTitleText(item);
-  const regionText = cleanText(item?.region_text || item?.region) || '愛媛県';
+  const region = cleanText(item?.region_text || item?.region || item?.municipality || item?.prefecture);
+  const regionText = region.startsWith('全国/') ? '全国' : region || '地域未確認';
   const periodText = getPeriodText(item);
   const amountText = getAmountText(item);
   const summaryText = getSummaryText(item);
 
-  const handleCardClick = () => {
-    window.location.href = `/subsidy/${item.id}`;
-  };
-
   return (
     <div
       className="portal-subsidy-card"
-      onClick={handleCardClick}
       style={{
         backgroundColor: 'white',
         borderRadius: '16px',
@@ -223,7 +215,7 @@ export default function SubsidyCard({ item }) {
               wordBreak: 'break-word',
             }}
           >
-            {titleText}
+            <Link className="subsidy-title-link" to={`/subsidy/${item.id}`}>{titleText}</Link>
           </h3>
         </div>
       </div>
@@ -274,7 +266,7 @@ export default function SubsidyCard({ item }) {
             whiteSpace: 'nowrap',
           }}
         >
-          上限金額
+          支援額・算定方法
         </div>
 
         <div

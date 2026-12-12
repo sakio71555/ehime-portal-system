@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { usePublicSnapshot } from './publicSnapshot';
 import { Link } from 'react-router-dom';
 import { supabase } from './lib/supabaseClient';
 import { STATIC_SEO_COLUMNS } from './staticSeoColumns';
@@ -52,10 +53,12 @@ const mergeAndSortColumns = (columns = []) => {
 };
 
 export default function PublicColumns() {
-  const [columns, setColumns] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const snapshot = usePublicSnapshot();
+  const [columns, setColumns] = useState(() => snapshot ? mergeAndSortColumns(snapshot.columns) : []);
+  const [loading, setLoading] = useState(() => snapshot ? false : true);
 
   useEffect(() => {
+    if (snapshot) return;
     let cancelled = false;
 
     const fetchColumns = async () => {
@@ -100,7 +103,7 @@ export default function PublicColumns() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [snapshot]);
 
   if (loading) {
     return (
@@ -132,7 +135,7 @@ export default function PublicColumns() {
           marginBottom: '48px',
         }}
       >
-        <h2
+        <h1
           style={{
             fontSize: '28px',
             color: '#111827',
@@ -141,7 +144,7 @@ export default function PublicColumns() {
           }}
         >
           📘 お役立ちコラム
-        </h2>
+        </h1>
 
         <p
           style={{

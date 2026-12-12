@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { publicRow } from './officialCorrections';
+import { usePublicSnapshot } from './publicSnapshot';
 import { Link, Routes, Route, useLocation } from 'react-router-dom';
 import TopPage from './TopPage';
 import EhimeSubsidyPage from './EhimeSubsidyPage';
@@ -879,45 +881,40 @@ function compareAmountAsc(a, b) {
 export default function EhimeSubsidyPortal() {
   const location = useLocation();
 
-  const [subsidies, setSubsidies] = useState([]);
-  const [latestColumns, setLatestColumns] = useState([]);
-  const [featureColumns, setFeatureColumns] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const snapshot = usePublicSnapshot();
+  const [subsidies, setSubsidies] = useState(() => snapshot ? snapshot.subsidies : []);
+  const [latestColumns, setLatestColumns] = useState(() => snapshot ? snapshot.columns.filter(c => c.category !== '特集').slice(0, 3) : []);
+  const [loading, setLoading] = useState(Boolean(!snapshot && supabase));
 
   const [displayMode, setDisplayMode] = useState('open');
   const [sortBy, setSortBy] = useState('newest');
-  const [keyword, setKeyword] = useState('');
+  const query = location.pathname === '/search' ? getKeywordFromSearch(location) : '';
+  const [search, setSearch] = useState({ query, keyword: query });
+  if (query !== search.query) setSearch({ query, keyword: query });
+  const keyword = search.keyword;
   const [selectedRegions, setSelectedRegions] = useState([]);
   const [selectedPurposes, setSelectedPurposes] = useState([]);
   const [selectedItem, setSelectedItem] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const filterKey = JSON.stringify([keyword, displayMode, sortBy, selectedRegions, selectedPurposes]);
+  const [pageFilters, setPageFilters] = useState(filterKey);
+  if (pageFilters !== filterKey) {
+    setPageFilters(filterKey);
+    setCurrentPage(1);
+  }
 
   const ITEMS_PER_PAGE = 8;
 
   useEffect(() => {
-    const queryKeyword = getKeywordFromSearch(location);
-
-    if (location.pathname === '/search') {
-      setKeyword(queryKeyword);
-    }
-  }, [location.pathname, location.search]);
-
-  useEffect(() => {
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
-
+    if (snapshot || !supabase) return;
     async function fetchData() {
-      setLoading(true);
-
       try {
         const rows = [];
         const pageSize = 500;
         for (let offset = 0; ; offset += pageSize) {
           const { data, error } = await supabase
             .from('portal_subsidies')
-            .select('id,title,organization,region,region_text,prefecture,municipality,fetched_at,imported_at,application_status,application_start_date,application_end_date,application_period_text,deadline,amount,amount_text,amount_max_yen,summary,official_url,source_url,target_entities,target_entities_arr,target_expenses,target_expenses_arr,purposes,industries,tags')
+            .select('*')
             .order('fetched_at', { ascending: false })
             .order('id', { ascending: false })
             .range(offset, offset + pageSize - 1);
@@ -925,7 +922,7 @@ export default function EhimeSubsidyPortal() {
           rows.push(...data);
           if (data.length < pageSize) break;
         }
-        setSubsidies(rows);
+        setSubsidies(rows.map(publicRow));
 
         const { data: colData } = await supabase
           .from('portal_columns')
@@ -936,18 +933,6 @@ export default function EhimeSubsidyPortal() {
           .limit(3);
 
         if (colData) setLatestColumns(colData);
-
-        const { data: featureData } = await supabase
-          .from('portal_columns')
-          .select(
-            'id, title, slug, published_at, created_at, category, meta_description, thumbnail_text, thumbnail_url'
-          )
-          .eq('is_published', true)
-          .eq('category', '特集')
-          .order('published_at', { ascending: false })
-          .limit(3);
-
-        if (featureData) setFeatureColumns(featureData);
       } catch (err) {
         console.error('データ取得エラー:', err.message);
       } finally {
@@ -956,11 +941,7 @@ export default function EhimeSubsidyPortal() {
     }
 
     fetchData();
-  }, []);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [keyword, displayMode, sortBy, selectedRegions, selectedPurposes]);
+  }, [snapshot]);
 
   const baseItems = useMemo(() => {
     let items = [...subsidies];
@@ -1188,14 +1169,13 @@ export default function EhimeSubsidyPortal() {
                 <TopPage
                   recentSubsidies={recentSubsidies}
                   latestColumns={latestColumns}
-                  featureColumns={featureColumns}
                 />
               </>
             }
           />
 
           <Route
-            path="/ehime-subsidy"
+            path="/ehime-subsidy/page/:page"
             element={
               <EhimeSubsidyPage items={subsidies} loading={loading} colors={colors} />
             }
@@ -1477,7 +1457,7 @@ export default function EhimeSubsidyPortal() {
                       <input
                         type="text"
                         value={keyword}
-                        onChange={(e) => setKeyword(e.target.value)}
+                        onChange={(e) => setSearch({ query, keyword: e.target.value })}
                         placeholder="例: IT, 創業, 松山市"
                         style={{
                           width: '100%',

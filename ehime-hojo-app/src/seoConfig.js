@@ -1,3 +1,5 @@
+import { getApplicationStatus } from './portalHelpers.js';
+
 export const SITE_NAME = '愛媛の補助金・助成金ポータル';
 
 export const SITE_URL =
@@ -39,6 +41,7 @@ export function stripForSeo(text) {
 }
 
 export function getSubsidyRegion(subsidy) {
+  if (String(subsidy?.region_text || subsidy?.region || '').startsWith('全国/')) return '全国';
   return (
     subsidy?.municipality ||
     subsidy?.region_text ||
@@ -63,72 +66,24 @@ function firstSeoValue(subsidy, keys = []) {
   return '';
 }
 
-function joinSeoParts(parts = [], separator = '・') {
-  return parts.filter(Boolean).join(separator);
-}
-
 export function buildSubsidySeoTitle(subsidy) {
   const title = stripForSeo(subsidy?.title || '補助金・助成金情報');
-  const amount = firstSeoValue(subsidy, ['amount_text', 'amount']);
-  const period = firstSeoValue(subsidy, [
-    'application_period_text',
-    'application_period',
-    'deadline',
-  ]);
-  const target = firstSeoValue(subsidy, [
-    'target_entities',
-    'eligible_applicants',
-    'target_businesses',
-  ]);
-
-  const detailLabels = joinSeoParts([
-    period ? '申請期間' : '',
-    amount ? '補助上限' : '',
-    target ? '対象者' : '',
-  ]);
-
-  const suffix = detailLabels || '制度概要';
-
-  return truncateText(`${title}｜${suffix}｜愛媛の補助金`, 68);
+  const area = firstSeoValue(subsidy, ['municipality', 'organization']);
+  const prefix = area && !title.includes(area) && area.length <= 12 ? area + '｜' : '';
+  const start = subsidy?.application_end_date > subsidy?.application_start_date ? subsidy.application_start_date : null;
+  const round = start && /^\d{4}-\d{2}-\d{2}$/.test(start) ? '｜' + start.slice(0, 7).replace('-', '年') + '月開始' : '';
+  return prefix + title + round + '｜' + getApplicationStatus(subsidy) + '｜愛媛の補助金';
 }
 
 export function buildSubsidySeoDescription(subsidy) {
-  const title = stripForSeo(subsidy?.title || '補助金・助成金');
-  const region = getSubsidyRegion(subsidy);
-
-  const period = firstSeoValue(subsidy, [
-    'application_period_text',
-    'application_period',
-    'deadline',
-  ]);
-
-  const amount = firstSeoValue(subsidy, ['amount_text', 'amount']);
-
-  const status = firstSeoValue(subsidy, [
-    'application_status',
-    'status_text',
-    'recruitment_status',
-  ]);
-
-  const target = firstSeoValue(subsidy, [
-    'target_entities',
-    'eligible_applicants',
-    'target_businesses',
-  ]);
-
-  const details = joinSeoParts([
-    target ? '対象者' : '',
-    amount ? `補助上限額：${amount}` : '',
-    period ? `申請期間：${period}` : '',
-    status ? `公募状況：${status}` : '',
-  ]);
-
-  const tail = details
-    ? `${details}、公式情報を整理。`
-    : '対象者、補助上限額、申請期間、公募状況、公式情報を整理。';
-
-  return truncateText(
-    `${title}の${tail}${region}の事業者・個人向けに要点を確認できます。申請前に必ず公式情報をご確認ください。`,
-    155
-  );
+  const detail = [
+    getApplicationStatus(subsidy),
+    firstSeoValue(subsidy, ['organization', 'municipality']),
+    firstSeoValue(subsidy, ['title']),
+    firstSeoValue(subsidy, ['application_period_text', 'deadline']),
+    firstSeoValue(subsidy, ['target_entities']),
+    firstSeoValue(subsidy, ['amount_text', 'amount']),
+    firstSeoValue(subsidy, ['summary']),
+  ];
+  return truncateText(detail.filter(Boolean).join('｜'), 155);
 }

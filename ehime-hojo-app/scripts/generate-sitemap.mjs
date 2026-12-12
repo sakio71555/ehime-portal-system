@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { directoryPath, PAGE_SIZE } from '../src/directory.js';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
@@ -38,7 +39,7 @@ const FEATURE_ROUTES = [
   '/feature/personal-assistance',
 ];
 
-const STATIC_ROUTES = [
+export const STATIC_ROUTES = [
   { path: '/', changefreq: 'daily', priority: '1.0' },
   { path: '/ehime-subsidy/', changefreq: 'daily', priority: '0.9' },
   { path: '/simulator', changefreq: 'monthly', priority: '0.7' },
@@ -336,6 +337,9 @@ export async function buildPublicArtifacts(supabase) {
 
   const indexableSubsidies = subsidies.filter(isIndexableSubsidy);
   const routeMap = buildSubsidyRouteMap(indexableSubsidies);
+  for (let page = 2; page <= Math.ceil(indexableSubsidies.length / PAGE_SIZE); page++) {
+    staticEntries.push(toUrlEntry({ loc: buildUrl(directoryPath(page)), lastmod: today, changefreq: 'daily', priority: '0.6' }));
+  }
 
   const subsidyEntries = indexableSubsidies
     .map((item) =>

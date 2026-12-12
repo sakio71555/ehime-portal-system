@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { usePublicSnapshot } from './publicSnapshot';
 import { Link, useNavigate } from 'react-router-dom';
 import { getTopFeaturePages } from './featurePages';
 import FeatureIcon from './components/FeatureIcon';
@@ -662,12 +663,13 @@ function FeatureHighlightsSection({ featureCards, navigate, colors }) {
   );
 }
 
-export default function TopPage({ recentSubsidies, latestColumns, featureColumns }) {
+export default function TopPage({ recentSubsidies, latestColumns }) {
   const navigate = useNavigate();
   const [currentBannerIndex, setCurrentBannerIndex] = useState(0);
-  const [expertArticles, setExpertArticles] = useState([]);
-  const [expertArticleExperts, setExpertArticleExperts] = useState({});
-  const [expertArticlesLoading, setExpertArticlesLoading] = useState(true);
+  const snapshot = usePublicSnapshot();
+  const [expertArticles, setExpertArticles] = useState(() => snapshot ? snapshot.articles.slice(0, 3) : []);
+  const [expertArticleExperts, setExpertArticleExperts] = useState(() => snapshot ? snapshot.expertMap : {});
+  const [expertArticlesLoading, setExpertArticlesLoading] = useState(() => snapshot ? false : true);
 
   const featureCards = useMemo(() => {
     return getTopFeaturePages(6).map((feature) => ({
@@ -681,6 +683,7 @@ export default function TopPage({ recentSubsidies, latestColumns, featureColumns
   }, []);
 
   useEffect(() => {
+    if (snapshot) return;
     let cancelled = false;
 
     const fetchExpertArticles = async () => {
@@ -743,7 +746,7 @@ export default function TopPage({ recentSubsidies, latestColumns, featureColumns
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [snapshot]);
 
   useEffect(() => {
     if (BANNERS.length <= 1) return undefined;
@@ -765,6 +768,7 @@ export default function TopPage({ recentSubsidies, latestColumns, featureColumns
 
   return (
     <>
+      <h1 className="portal-home-heading">愛媛県の補助金・助成金・給付金を探す</h1>
       {/* ファーストビュー：ブランド感を出すターコイズ帯＋中央バナー */}
       <section
         className="top-visual-hero"
@@ -1387,12 +1391,12 @@ export default function TopPage({ recentSubsidies, latestColumns, featureColumns
                 ).padStart(2, '0')}.${String(dateObj.getDate()).padStart(2, '0')}`;
 
                 return (
-                  <div
+                  <Link
                     className="top-list-item"
                     key={item.id || idx}
-                    onClick={() => navigate(`/subsidy/${item.id}`)}
+                    to={`/subsidy/${item.id}`}
                     style={{
-                      display: 'flex',
+                      display: 'flex', textDecoration: 'none',
                       gap: '24px',
                       padding: '20px 24px',
                       backgroundColor: '#ffffff',
@@ -1454,7 +1458,7 @@ export default function TopPage({ recentSubsidies, latestColumns, featureColumns
                         {item.title}
                       </h4>
                     </div>
-                  </div>
+                  </Link>
                 );
               })
             )}

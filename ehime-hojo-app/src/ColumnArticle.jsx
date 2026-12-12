@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
+import { usePublicSnapshot } from './publicSnapshot';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Header from './Header';
@@ -32,7 +33,7 @@ const ALLOWED_ATTRIBUTES = {
 };
 
 const sanitizeHtml = (html) => {
-  if (!html || typeof window === 'undefined') return '';
+  if (!html || typeof DOMParser === 'undefined') return '';
 
   const parser = new DOMParser();
   const doc = parser.parseFromString(`<div>${html}</div>`, 'text/html');
@@ -110,10 +111,12 @@ export default function ColumnArticle() {
   const { slug } = useParams();
   const navigate = useNavigate();
 
-  const [column, setColumn] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const snapshot = usePublicSnapshot();
+  const [column, setColumn] = useState(() => snapshot ? getStaticSeoColumnBySlug(slug) || snapshot.columns.find(row => row.slug === slug) : null);
+  const [loading, setLoading] = useState(() => snapshot ? false : true);
 
   useEffect(() => {
+    if (snapshot) return;
     let cancelled = false;
 
     const fetchColumn = async () => {
@@ -166,7 +169,7 @@ export default function ColumnArticle() {
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [snapshot, slug]);
 
   const sanitizedContent = useMemo(() => {
     return sanitizeHtml(column?.content || '');
@@ -329,7 +332,7 @@ export default function ColumnArticle() {
   }
 
   const publishedDate = formatDate(column.published_at || column.created_at);
-  const reviewedDate = formatDate(column.reviewed_at || column.updated_at || column.published_at || column.created_at);
+  const reviewedDate = column.reviewed_at ? formatDate(column.reviewed_at) : '';
   const pageTitle = column.append_site_name === false
     ? column.seo_title || column.title
     : `${column.seo_title || column.title} | 愛媛の補助金ポータル`;
@@ -392,7 +395,7 @@ export default function ColumnArticle() {
         {column.thumbnail_url && (
           <meta property="og:image" content={column.thumbnail_url} />
         )}
-        <script type="application/ld+json">{JSON.stringify(articleJsonLd)}</script>
+        <script type="application/ld+json">{JSON.stringify(articleJsonLd).replace(/</g, '\\u003c')}</script>
       </Helmet>
 
       <Header activePage="columns" setActivePage={handleNavigation} />

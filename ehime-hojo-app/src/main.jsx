@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import { PublicSnapshot } from './publicSnapshot';
+import { BrowserRouter, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import './index.css';
 import App from './App.jsx';
@@ -32,12 +33,24 @@ const normalizeProductionUrl = () => {
 
 normalizeProductionUrl();
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <HelmetProvider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </HelmetProvider>
-  </React.StrictMode>
-);
+const initial = document.getElementById('portal-data');
+const initialPath = window.location.pathname;
+const snapshot = initial ? JSON.parse(initial.textContent) : null;
+initial?.remove();
+
+function Portal() {
+  const location = useLocation();
+  // A server response only contains data for the initial route, never the next SPA route.
+  const initialKey = React.useRef(location.key);
+  const current = snapshot && location.key === initialKey.current && location.pathname === initialPath ? snapshot : null;
+  return (
+    <PublicSnapshot.Provider value={current}>
+      <App key={current ? 'initial' : 'client'} />
+    </PublicSnapshot.Provider>
+  );
+}
+
+const root = document.getElementById('root');
+const app = <React.StrictMode><HelmetProvider><BrowserRouter><Portal /></BrowserRouter></HelmetProvider></React.StrictMode>;
+if (snapshot) ReactDOM.hydrateRoot(root, app);
+else ReactDOM.createRoot(root).render(app);

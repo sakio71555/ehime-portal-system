@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import { usePublicSnapshot } from './publicSnapshot';
 import { supabase } from './lib/supabaseClient';
 
 const colors = { primary: '#526b5d', primaryLight: '#f4f6f5', textMain: '#4b5550', textSub: '#8b9690', border: '#e4e7e5' };
 
 export default function ExpertsPage() {
-  const [experts, setExperts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const snapshot = usePublicSnapshot();
+  const [experts, setExperts] = useState(() => snapshot ? snapshot.experts : []);
+  const [loading, setLoading] = useState(() => snapshot ? false : true);
 
   useEffect(() => {
+    if (snapshot) return;
     async function fetchExperts() {
       if (!supabase) {
         setLoading(false);
@@ -24,13 +27,13 @@ export default function ExpertsPage() {
       }
     }
     fetchExperts();
-  }, []);
+  }, [snapshot]);
 
   return (
     <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '48px 24px 80px' }}>
       
       <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-        <h2 style={{ fontSize: '28px', color: '#111827', marginBottom: '16px', fontWeight: '800' }}>🤝 専門家を探す</h2>
+        <h1 style={{ fontSize: '28px', color: '#111827', marginBottom: '16px', fontWeight: '800' }}>🤝 専門家を探す</h1>
         <p style={{ color: colors.textSub, fontSize: '15px', lineHeight: '1.6' }}>
           補助金・助成金の申請をサポートしてくれる愛媛県内の専門家一覧です。<br />
           気になる専門家がいれば、直接お問い合わせしてみてください。

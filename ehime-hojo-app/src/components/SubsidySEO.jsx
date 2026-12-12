@@ -1,5 +1,6 @@
 import React from 'react';
 import SEO from './SEO';
+import { getApplicationStatus } from '../portalHelpers.js';
 import {
   SITE_NAME,
   SITE_URL,
@@ -34,7 +35,7 @@ function buildSubsidyJsonLd(subsidy, canonical) {
     name: title,
     description,
     provider: {
-      '@type': 'GovernmentOrganization',
+      '@type': 'Organization',
       name: organization,
     },
     areaServed: {
@@ -51,7 +52,7 @@ function buildSubsidyJsonLd(subsidy, canonical) {
     },
   };
 
-  if (subsidy.official_url) {
+  if (getApplicationStatus(subsidy) === '公募中' && /^https?:\/\//i.test(subsidy.official_url)) {
     jsonLd.potentialAction = {
       '@type': 'ApplyAction',
       target: subsidy.official_url,
@@ -63,7 +64,7 @@ function buildSubsidyJsonLd(subsidy, canonical) {
       amount
         ? {
             '@type': 'PropertyValue',
-            name: '補助上限額・助成額',
+            name: '支援額・算定方法',
             value: amount,
           }
         : null,

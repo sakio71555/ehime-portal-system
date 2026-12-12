@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { usePublicSnapshot } from './publicSnapshot';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import Header from './Header';
@@ -150,12 +151,14 @@ function ArticleCard({ article, expert, subsidyCount }) {
 }
 
 export default function ExpertArticles() {
-  const [articles, setArticles] = useState([]);
-  const [experts, setExperts] = useState({});
-  const [subsidyCounts, setSubsidyCounts] = useState({});
-  const [loading, setLoading] = useState(true);
+  const snapshot = usePublicSnapshot();
+  const [articles, setArticles] = useState(() => snapshot ? snapshot.articles : []);
+  const [experts, setExperts] = useState(() => snapshot ? snapshot.expertMap : {});
+  const [subsidyCounts, setSubsidyCounts] = useState(() => snapshot ? snapshot.counts : {});
+  const [loading, setLoading] = useState(() => snapshot ? false : true);
 
   useEffect(() => {
+    if (snapshot) return;
     let cancelled = false;
 
     const fetchArticles = async () => {
@@ -225,7 +228,7 @@ export default function ExpertArticles() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [snapshot]);
 
   const title = '専門家Q&A記事｜愛媛県の補助金・助成金相談';
   const description =

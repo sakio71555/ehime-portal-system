@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { usePublicSnapshot } from './publicSnapshot';
 import { supabase } from './lib/supabaseClient';
 
 // Supabaseの接続設定を追加
@@ -22,11 +23,13 @@ export default function BeginnersPage() {
   const [openFaq, setOpenFaq] = useState(null);
   
   // 🔥 新規追加：辞書記事を保存するステート
-  const [dictionaryArticles, setDictionaryArticles] = useState([]);
-  const [loadingDict, setLoadingDict] = useState(true);
+  const snapshot = usePublicSnapshot();
+  const [dictionaryArticles, setDictionaryArticles] = useState(() => snapshot ? snapshot.columns.filter(c => ['基礎知識', '用語解説'].includes(c.category)) : []);
+  const [loadingDict, setLoadingDict] = useState(() => snapshot ? false : true);
 
   // 🔥 新規追加：データベースから「基礎知識」または「用語解説」のコラムを自動取得
   useEffect(() => {
+    if (snapshot) return;
     async function fetchDictionary() {
       if (!supabase) {
         setLoadingDict(false);
@@ -45,7 +48,7 @@ export default function BeginnersPage() {
       setLoadingDict(false);
     }
     fetchDictionary();
-  }, []);
+  }, [snapshot]);
 
   return (
     <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '48px 24px 80px' }}>
@@ -56,7 +59,7 @@ export default function BeginnersPage() {
       </div>
 
       <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-        <h2 style={{ fontSize: '28px', color: '#111827', marginBottom: '16px', fontWeight: '800' }}>🔰 はじめての方へ</h2>
+        <h1 style={{ fontSize: '28px', color: '#111827', marginBottom: '16px', fontWeight: '800' }}>🔰 はじめての方へ</h1>
         <p style={{ color: colors.textSub, fontSize: '15px', lineHeight: '1.6' }}>補助金・助成金の基本知識から、申請から受給までの流れを分かりやすく解説します。</p>
       </div>
 

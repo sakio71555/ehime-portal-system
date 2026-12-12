@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { publicRow } from './officialCorrections';
+import { usePublicSnapshot } from './publicSnapshot';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import Header from './Header';
+import { cityLinks } from './directory';
 import Footer from './Footer';
 import SEO from './components/SEO';
 import SubsidySEO from './components/SubsidySEO';
@@ -17,7 +20,7 @@ const isValidHttpUrl = (url) => {
 };
 
 const evidenceFieldLabels = {
-  title: '制度名', summary: '制度の概要', intake_kind: '受付状況',
+  title: '制度名', expenses: '対象経費', summary: '制度の概要', intake_kind: '受付状況',
   intake_start: '受付開始日', intake_end: '受付終了日',
   interest_period_text: '利子の算定期間', eligible_loan_principal_max_yen: '対象融資の元本',
   grant_max_yen: '交付上限額', grant_amount_text: '交付額', grant_rate_text: '補助率',
@@ -52,38 +55,11 @@ const getStatusStyle = (statusLabel) => {
   };
 };
 
-const getPeriodStyle = (statusLabel) => {
-  if (statusLabel === '受付終了') {
-    return {
-      color: '#6b7280',
-      backgroundColor: '#f3f4f6',
-      borderColor: '#e5e7eb',
-    };
-  }
-
-  if (statusLabel === '予告') {
-    return {
-      color: '#92400e',
-      backgroundColor: '#fffbeb',
-      borderColor: '#fde68a',
-    };
-  }
-
-  return {
-    color: '#dc2626',
-    backgroundColor: '#fef2f2',
-    borderColor: '#fecaca',
-  };
-};
-
-const hasDisplayValue = (value) => {
-  const text = String(value || '').trim();
-
-  if (!text) return false;
-  if (text === '不明') return false;
-  if (text === '公式ページをご確認ください。') return true;
-
-  return true;
+const nextStep = {
+  '受付終了': 'この募集の受付は終了しています。次回の募集や既存利用者の手続きは、実施機関の案内をご覧ください。',
+  '予告': '受付開始前の案内です。受付開始日と募集要領の公表状況をご確認ください。',
+  '要確認': '受付中とは確認できていません。手続きの前に申請時期を実施機関へお問い合わせください。',
+  '公募中': '申請前に、予算による早期終了や受付時間の変更がないかご確認ください。',
 };
 
 const normalizeDisplayText = (value) => String(value || '').trim();
@@ -106,7 +82,7 @@ const formatDateForDetail = (value) => {
   const date = new Date(text);
   if (!Number.isNaN(date.getTime()) && /^\d{4}-\d{2}-\d{2}/.test(text)) {
     return date.toLocaleDateString('ja-JP', {
-      year: 'numeric',
+      timeZone: 'Asia/Tokyo', year: 'numeric',
       month: 'long',
       day: 'numeric',
     });
@@ -115,7 +91,7 @@ const formatDateForDetail = (value) => {
   return text;
 };
 
-function TrustInfoBox({ items }) {
+function TrustInfoBox({ items, status }) {
   const visibleItems = items.filter((item) => item.value || item.showEmpty);
 
   if (visibleItems.length === 0) return null;
@@ -123,11 +99,11 @@ function TrustInfoBox({ items }) {
   return (
     <section className="subsidy-detail-trust-box" aria-label="公式情報の確認ポイント">
       <div className="subsidy-detail-trust-header">
-        <span className="subsidy-detail-trust-icon">✅</span>
+
         <div>
-          <h2 className="subsidy-detail-trust-title">申請前に確認したい公式情報</h2>
+          <h2 className="subsidy-detail-trust-title">対象と手続き</h2>
           <p className="subsidy-detail-trust-lead">
-            掲載情報は制度探しの入口として整理しています。申請条件や必要書類は、必ず公式ページで最新情報をご確認ください。
+            {nextStep[status]}
           </p>
         </div>
       </div>
@@ -144,42 +120,24 @@ function TrustInfoBox({ items }) {
   );
 }
 
-function InfoSection({ icon, title, children }) {
-  if (!hasDisplayValue(children)) return null;
-
+function RelatedLinks({ subsidy }) {
+  const area = cityLinks.find(city => city.label === subsidy.municipality);
+  const topic = [
+    [/出産|妊婦|子育て|乳幼児/, '/purpose/childcare', '子育て支援'],
+    [/創業|起業|スタートアップ/, '/purpose/startup', '創業・起業支援'],
+    [/住宅|リフォーム/, '/purpose/housing', '住宅支援'],
+    [/デジタル|ＤＸ|DX/, '/purpose/digital', 'デジタル化支援'],
+    [/省エネ|太陽光/, '/purpose/energy-saving', '省エネ支援'],
+    [/給付金/, '/purpose/benefits', '給付金'],
+  ].find(([pattern]) => pattern.test(subsidy.title));
   return (
-    <div className="subsidy-detail-info-section">
-      <h4
-        className="subsidy-detail-info-heading"
-        style={{
-          fontSize: '15px',
-          color: '#64748b',
-          marginBottom: '8px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '6px',
-        }}
-      >
-        <span>{icon}</span> {title}
-      </h4>
-
-      <div
-        className="subsidy-detail-info-box"
-        style={{
-          fontSize: '15px',
-          color: '#1f2937',
-          backgroundColor: '#f9fafb',
-          padding: '16px',
-          borderRadius: '8px',
-          lineHeight: '1.75',
-          border: '1px solid #f1f5f9',
-          whiteSpace: 'pre-wrap',
-          wordBreak: 'break-word',
-        }}
-      >
-        {children}
-      </div>
-    </div>
+    <nav aria-label="関連する制度を探す" className="subsidy-next">
+      {area && <Link to={area.to}>{area.label}の補助金</Link>}
+      {topic && <Link to={topic[1]}>{topic[2]}を探す</Link>}
+      <Link to="/ehime-subsidy/">愛媛県の制度一覧</Link>
+      <Link to="/search">公募中の制度を検索</Link>
+      {/事業者|法人|企業/.test(subsidy.target_entities) && <Link to="/experts">事業者向けの相談先</Link>}
+    </nav>
   );
 }
 
@@ -187,10 +145,12 @@ export default function SubsidyDetail() {
   const { id: subsidyId } = useParams();
   const navigate = useNavigate();
 
-  const [subsidy, setSubsidy] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const snapshot = usePublicSnapshot();
+  const [subsidy, setSubsidy] = useState(() => snapshot ? snapshot.subsidies.find(row => String(row.id) === subsidyId) : null);
+  const [loading, setLoading] = useState(() => snapshot ? false : true);
 
   useEffect(() => {
+    if (snapshot) return;
     let cancelled = false;
 
     const fetchSubsidy = async () => {
@@ -216,7 +176,7 @@ export default function SubsidyDetail() {
         }
 
         if (!cancelled) {
-          setSubsidy(data || null);
+          setSubsidy(data ? publicRow(data) : null);
           setLoading(false);
         }
       } catch (err) {
@@ -234,7 +194,7 @@ export default function SubsidyDetail() {
     return () => {
       cancelled = true;
     };
-  }, [subsidyId]);
+  }, [snapshot, subsidyId]);
 
   const purposeTags = useMemo(() => {
     if (!subsidy) return [];
@@ -379,60 +339,23 @@ export default function SubsidyDetail() {
   }
 
   const statusStyle = getStatusStyle(display.status);
-  const periodStyle = getPeriodStyle(display.status);
+  const region = display.region?.startsWith('全国/') ? '全国' : display.region;
   const canonical = `/subsidy/${subsidyId}`;
   const officialLink = isValidHttpUrl(display.officialUrl)
     ? display.officialUrl.trim()
     : '';
-  const applicationStart = getFirstDisplayValue(subsidy, [
-    'application_start_date',
-    'start_date',
-    'start_at',
-  ]);
-  const applicationEnd = getFirstDisplayValue(subsidy, [
-    'application_end_date',
-    'end_date',
-    'end_at',
-  ]);
-  const subsidyRate =
-    getFirstDisplayValue(subsidy, [
-      'subsidy_rate_text',
-      'subsidy_rate',
-      'grant_rate_text',
-      'rate_text',
-    ]) || display.amountSub.replace(/^補助率[:：]\s*/, '');
-  const checkedAt = getFirstDisplayValue(subsidy, [
-    'official_checked_at',
-    'last_checked_at',
-    'checked_at',
-    'fetched_at',
-    'updated_at',
-  ]);
+  const checkedAt = getFirstDisplayValue(subsidy, ['official_checked_at']);
+  const principal = subsidy.eligible_loan_principal_max_yen;
   const trustItems = [
-    { label: '公募ステータス', value: display.status },
-    { label: '申請期間', value: display.applicationPeriod },
-    { label: '受付開始日', value: formatDateForDetail(applicationStart) },
-    { label: '受付終了日', value: formatDateForDetail(applicationEnd) },
-    { label: '実施機関', value: display.organization },
-    { label: '対象地域', value: display.region },
     { label: '対象者', value: display.targetEntities },
-    { label: '補助上限額', value: display.amountMain },
-    { label: '補助率', value: subsidyRate },
-    {
-      label: '公式URL',
-      value: officialLink ? (
-        <a href={officialLink} target="_blank" rel="noopener noreferrer">
-          公式ページを開く ↗
-        </a>
-      ) : (
-        ''
-      ),
-    },
-    {
-      label: '公式情報確認日',
-      value: formatDateForDetail(checkedAt),
-      showEmpty: true,
-    },
+    { label: '対象経費・取り組み', value: subsidy.target_expenses || subsidy.target_expenses_arr?.length ? display.targetExpenses : '' },
+    { label: '申請期間', value: display.applicationPeriod },
+    { label: '借入元本の上限（補助額ではありません）', value: principal ? Number(principal).toLocaleString('ja-JP') + '円' : '' },
+    { label: '利子の算定期間', value: subsidy.interest_period_text },
+    { label: '実施機関', value: display.organization },
+    { label: '対象地域', value: region },
+    { label: 'データ取得日', value: formatDateForDetail(subsidy.fetched_at) },
+    { label: '公式情報確認日', value: formatDateForDetail(checkedAt), showEmpty: true },
   ];
 
   return (
@@ -546,7 +469,7 @@ export default function SubsidyDetail() {
                   }}
                 >
                   📍 {display.organization ? `${display.organization} / ` : ''}
-                  {display.region || '全国'}
+                  {region || '地域未確認'}
                 </span>
               </div>
 
@@ -562,6 +485,9 @@ export default function SubsidyDetail() {
               >
                 {display.title}
               </h1>
+              <p className="subsidy-detail-overview" style={{ lineHeight: 1.85, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                {display.overview}
+              </p>
 
               <div
                 className="subsidy-detail-amount-card"
@@ -582,7 +508,7 @@ export default function SubsidyDetail() {
                     marginBottom: '8px',
                   }}
                 >
-                  💰 補助上限額・補助率
+                  支援額・算定方法
                 </div>
 
                 <div
@@ -612,7 +538,7 @@ export default function SubsidyDetail() {
                 ) : null}
               </div>
 
-              <TrustInfoBox items={trustItems} />
+              <TrustInfoBox items={trustItems} status={display.status} />
 
               {Array.isArray(subsidy.source_evidence) && subsidy.source_evidence.length > 0 && (
                 <details style={{ marginBottom: 24, lineHeight: 1.7, overflowWrap: 'anywhere' }}>
@@ -627,84 +553,7 @@ export default function SubsidyDetail() {
                 </details>
               )}
 
-              <div className="subsidy-detail-section" style={{ marginBottom: '32px' }}>
-                <h3
-                  className="subsidy-detail-section-title"
-                  style={{
-                    fontSize: '18px',
-                    color: '#1f2937',
-                    borderBottom: '2px solid #526b5d',
-                    paddingBottom: '8px',
-                    marginBottom: '16px',
-                  }}
-                >
-                  制度の概要
-                </h3>
 
-                <p
-                  className="subsidy-detail-overview"
-                  style={{
-                    fontSize: '15px',
-                    color: '#4b5563',
-                    lineHeight: '1.8',
-                    whiteSpace: 'pre-wrap',
-                    wordBreak: 'break-word',
-                  }}
-                >
-                  {display.overview}
-                </p>
-              </div>
-
-              <div
-                className="subsidy-detail-info-grid"
-                style={{
-                  display: 'grid',
-                  gap: '24px',
-                  marginBottom: '40px',
-                }}
-              >
-                <InfoSection icon="🎯" title="対象事業者">
-                  {display.targetEntities}
-                </InfoSection>
-
-                <InfoSection icon="🏢" title="対象となる経費・取り組み">
-                  {display.targetExpenses}
-                </InfoSection>
-
-                <div>
-                  <h4
-                    className="subsidy-detail-info-heading"
-                    style={{
-                      fontSize: '15px',
-                      color: '#64748b',
-                      marginBottom: '8px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                    }}
-                  >
-                    <span>📅</span> 申請期間
-                  </h4>
-
-                  <div
-                    className="subsidy-detail-period-box"
-                    style={{
-                      fontSize: '15px',
-                      color: periodStyle.color,
-                      fontWeight: 'bold',
-                      backgroundColor: periodStyle.backgroundColor,
-                      padding: '16px',
-                      borderRadius: '8px',
-                      border: `1px solid ${periodStyle.borderColor}`,
-                      lineHeight: '1.6',
-                      whiteSpace: 'pre-wrap',
-                      wordBreak: 'break-word',
-                    }}
-                  >
-                    {display.applicationPeriod}
-                  </div>
-                </div>
-              </div>
 
               {display.tags.length > 0 && (
                 <div className="subsidy-detail-tags-section" style={{ marginBottom: '40px' }}>
@@ -806,78 +655,7 @@ export default function SubsidyDetail() {
                 ご利用の際は、必ず各制度・事業の公式ページにて最新かつ正確な情報をご確認くださいますようお願いいたします。
               </div>
 
-              <div
-                className="subsidy-detail-consult-box"
-                style={{
-                  padding: '32px',
-                  backgroundColor: '#f4f6f5',
-                  borderRadius: '12px',
-                  border: '1px solid #e4e7e5',
-                }}
-              >
-                <h3
-                  className="subsidy-detail-consult-title"
-                  style={{
-                    fontSize: '18px',
-                    color: '#2d3b33',
-                    marginTop: 0,
-                    marginBottom: '16px',
-                    fontWeight: 'bold',
-                  }}
-                >
-                  申請に不安がある・自社で使えるか知りたい方へ
-                </h3>
-
-                <p
-                  className="subsidy-detail-consult-text"
-                  style={{
-                    fontSize: '15px',
-                    color: '#4b5550',
-                    lineHeight: '1.6',
-                    marginBottom: '24px',
-                  }}
-                >
-                  この補助金が自社に該当するか、申請に必要な準備がわからない場合は、
-                  専門家に相談する方法もあります。
-                  <br />
-                  愛媛県内の事業者支援に対応できる専門家を探してみましょう。
-                </p>
-
-                <div
-                  className="subsidy-detail-consult-actions"
-                  style={{
-                    display: 'flex',
-                    gap: '16px',
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <button
-                    className="subsidy-detail-consult-button"
-                    onClick={() => navigate('/experts')}
-                    style={{
-                      flex: 1,
-                      minWidth: '240px',
-                      padding: '16px',
-                      backgroundColor: '#526b5d',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '8px',
-                      fontSize: '15px',
-                      fontWeight: 'bold',
-                      cursor: 'pointer',
-                      transition: 'background-color 0.2s',
-                    }}
-                    onMouseOver={(e) => {
-                      e.currentTarget.style.backgroundColor = '#3b4d43';
-                    }}
-                    onMouseOut={(e) => {
-                      e.currentTarget.style.backgroundColor = '#526b5d';
-                    }}
-                  >
-                    相談できる専門家を探す ↗
-                  </button>
-                </div>
-              </div>
+              <RelatedLinks subsidy={subsidy} />
             </div>
           </article>
         </div>

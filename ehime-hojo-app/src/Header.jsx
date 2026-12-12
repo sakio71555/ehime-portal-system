@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 function HeaderNavIcon({ type }) {
   const commonProps = {
@@ -285,11 +285,11 @@ export default function Header() {
               const isActive = activePage === item.id;
 
               return (
-                <button
-                  type="button"
+                <Link
+                  to={item.path}
                   key={item.id}
-                  onClick={() => handleNavClick(item.id)}
-                  style={{
+                  onClick={() => setIsMenuOpen(false)}
+                  style={{ textDecoration: 'none',
                     ...navButtonBaseStyle,
                     color: isActive ? colors.accentRed : colors.textMain,
                   }}
@@ -338,7 +338,7 @@ export default function Header() {
                       NEW
                     </span>
                   )}
-                </button>
+                </Link>
               );
             })}
           </nav>
@@ -379,11 +379,11 @@ export default function Header() {
         </button>
 
         {navItems.map((item) => (
-          <button
-            type="button"
+          <Link
+            to={item.path}
             key={item.id}
-            onClick={() => handleNavClick(item.id)}
-            style={{
+            onClick={() => setIsMenuOpen(false)}
+            style={{ textDecoration: 'none',
               ...mobileButtonBaseStyle,
               color: activePage === item.id ? colors.primary : colors.textMain,
             }}
@@ -403,7 +403,7 @@ export default function Header() {
                 NEW
               </span>
             )}
-          </button>
+          </Link>
         ))}
       </div>
 

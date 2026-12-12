@@ -1,29 +1,18 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 export default function Footer() {
-  const navigate = useNavigate();
-
   const footerLinks = [
-    { label: 'トップ', page: 'top' },
+    { label: 'トップ', page: '' },
+    { label: '補助金一覧', page: 'ehime-subsidy/' },
     { label: '補助金を探す', page: 'search' },
     { label: '特集から探す', page: 'features' },
     { label: '専門家を探す', page: 'experts' },
+    { label: '専門家記事', page: 'expert-articles' },
     { label: 'シミュレーター', page: 'simulator' },
     { label: 'お役立ちコラム', page: 'columns' },
     { label: 'はじめての方へ', page: 'beginners' },
   ];
-
-  const handleNavigation = (page) => {
-    window.scrollTo(0, 0);
-
-    if (page === 'top' || page === 'home') {
-      navigate('/');
-      return;
-    }
-
-    navigate(`/${page}`);
-  };
 
   return (
     <footer
@@ -50,9 +39,8 @@ export default function Footer() {
         >
           {/* 左側：ロゴと説明 */}
           <div>
-            <div
-              onClick={() => handleNavigation('top')}
-              style={{
+            <Link to="/"
+              style={{ textDecoration: 'none', display: 'block',
                 fontSize: '28px',
                 fontWeight: 'bold',
                 color: '#ffffff',
@@ -64,7 +52,7 @@ export default function Footer() {
               }}
             >
               えひめの補助金
-            </div>
+            </Link>
 
             <div
               style={{
@@ -92,11 +80,11 @@ export default function Footer() {
             }}
           >
             {footerLinks.map((link) => (
-              <button
+              <Link
                 key={link.page}
-                type="button"
-                onClick={() => handleNavigation(link.page)}
+                to={'/' + link.page}
                 style={{
+                  textDecoration: 'none',
                   cursor: 'pointer',
                   transition: 'color 0.2s',
                   color: 'rgba(255, 255, 255, 0.9)',
@@ -115,7 +103,7 @@ export default function Footer() {
                 }}
               >
                 {link.label}
-              </button>
+              </Link>
             ))}
           </div>
         </div>

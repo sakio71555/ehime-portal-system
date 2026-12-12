@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { usePublicSnapshot } from './publicSnapshot';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router-dom';
 import Header from './Header';
@@ -19,7 +20,7 @@ const ALLOWED_TAGS = new Set(['H2', 'H3', 'P', 'UL', 'OL', 'LI', 'STRONG', 'B', 
 const ALLOWED_ATTRIBUTES = { A: ['href', 'target', 'rel'] };
 
 function sanitizeHtml(html) {
-  if (!html || typeof window === 'undefined') return '';
+  if (!html || typeof DOMParser === 'undefined') return '';
 
   const parser = new DOMParser();
   const doc = parser.parseFromString(`<div>${html}</div>`, 'text/html');
@@ -223,12 +224,14 @@ function SubsidyMiniCard({ subsidy, note }) {
 
 export default function ExpertArticle() {
   const { slug } = useParams();
-  const [article, setArticle] = useState(null);
-  const [expert, setExpert] = useState(null);
-  const [subsidies, setSubsidies] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const snapshot = usePublicSnapshot();
+  const [article, setArticle] = useState(() => snapshot ? snapshot.articles.find(row => row.slug === slug) : null);
+  const [expert, setExpert] = useState(() => snapshot ? snapshot.expertMap[article?.expert_id] : null);
+  const [subsidies, setSubsidies] = useState(() => snapshot ? (snapshot.related[article?.id] || []) : []);
+  const [loading, setLoading] = useState(() => snapshot ? false : true);
 
   useEffect(() => {
+    if (snapshot) return;
     let cancelled = false;
 
     const fetchArticle = async () => {
@@ -309,7 +312,7 @@ export default function ExpertArticle() {
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [snapshot, slug]);
 
   const qaItems = useMemo(() => getQa(article), [article]);
   const sanitizedHtml = useMemo(() => sanitizeHtml(article?.content_html || ''), [article?.content_html]);

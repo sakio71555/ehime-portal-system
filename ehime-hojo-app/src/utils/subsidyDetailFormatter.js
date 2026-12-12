@@ -1,4 +1,4 @@
-import { getApplicationStatus } from '../portalHelpers.js';
+import { getApplicationStatus, readExplicitDeadlineTime } from '../portalHelpers.js';
 
 const UNKNOWN_WORDS = [
   '',
@@ -340,19 +340,7 @@ const formatIsoDateToJapanese = (value) => {
 
 const buildStatus = getApplicationStatus;
 
-const readExplicitDeadlineTime = (period, start, end) => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(end)) return '';
-  const match = period.normalize('NFKC').match(
-    /^(?:(\d{4}年\d{1,2}月\d{1,2}日)\s*(?:から|[~〜])\s*)?(\d{4}年\d{1,2}月\d{1,2}日)\s*([01]?\d|2[0-3])(?::([0-5]\d)|時(?:\s*([0-5]?\d)分)?)\s*(?:まで)?\s*(?:\(日本時間\))?$/
-  );
-  if (!match) return '';
 
-  const toIsoDate = (date) => date.split(/[年月日]/).filter(Boolean)
-    .map((part, index) => index === 0 ? part : part.padStart(2, '0')).join('-');
-  const [, statedStart, statedEnd, hour, clockMinute, japaneseMinute] = match;
-  if (toIsoDate(statedEnd) !== end || (statedStart && start && toIsoDate(statedStart) !== start)) return '';
-  return `${hour.padStart(2, '0')}:${(clockMinute || japaneseMinute || '0').padStart(2, '0')}`;
-};
 
 const buildApplicationPeriod = (subsidy) => {
   const start = firstNonEmpty(subsidy, [
@@ -374,6 +362,8 @@ const buildApplicationPeriod = (subsidy) => {
     'deadline',
   ]);
 
+  // Reviewed periods can contain separate rounds, cutoff times and exceptions.
+  if (subsidy.official_checked_at && raw) return raw;
   if (end) {
     const time = readExplicitDeadlineTime(raw, start, end);
     const endLabel = `${formatIsoDateToJapanese(end)}${time ? ` ${time}` : ''}まで`;
@@ -627,7 +617,7 @@ export const buildDisplaySubsidy = ({
     ]),
     amountMain: grantInfo.main,
     amountSub: grantInfo.sub,
-    overview: buildOverview(subsidy),
+    overview: subsidy?.official_checked_at && subsidy.summary ? subsidy.summary : buildOverview(subsidy),
     targetEntities: buildTargetEntities(subsidy),
     targetExpenses: buildTargetExpenses(subsidy),
     applicationPeriod: buildApplicationPeriod(subsidy),

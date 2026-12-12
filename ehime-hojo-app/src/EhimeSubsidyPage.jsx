@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { cityLinks, directoryPath, directoryRows, PAGE_SIZE } from './directory';
 import SEO from './components/SEO';
 import SubsidyCard from './SubsidyCard';
 import InternalSeoLinks from './components/InternalSeoLinks';
@@ -40,15 +41,28 @@ const linkGridStyle = {
   gap: '12px',
 };
 
-const cityLinks = [
-  { label: '松山市', to: '/area/matsuyama' },
-  { label: '今治市', to: '/area/imabari' },
-  { label: '宇和島市', to: '/area/uwajima' },
-  { label: '新居浜市', to: '/area/niihama' },
-  { label: '西条市', to: '/area/saijo' },
-  { label: '大洲市', to: '/area/ozu' },
-  { label: '西予市', to: '/area/seiyo' },
-];
+function Directory({ rows, page }) {
+  const pages = Math.ceil(rows.length / PAGE_SIZE);
+  return (
+    <section className="subsidy-directory" style={sectionStyle}>
+      <h2 style={sectionTitleStyle}>掲載制度一覧（受付終了分を含む）</h2>
+      <p>全{rows.length}件中 {(page - 1) * PAGE_SIZE + 1}〜{Math.min(page * PAGE_SIZE, rows.length)}件</p>
+      <ul>
+        {rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(item => (
+          <li key={item.id}>
+            <span data-open={item.status === '公募中'}>{item.status}</span>
+            <Link to={'/subsidy/' + item.id}>{item.title}</Link>
+          </li>
+        ))}
+      </ul>
+      <nav aria-label="掲載制度一覧のページ">
+        {Array.from({ length: pages }, (_, index) => index + 1).map(n => (
+          <Link key={n} to={directoryPath(n)} aria-current={n === page ? 'page' : undefined}>{n}</Link>
+        ))}
+      </nav>
+    </section>
+  );
+}
 
 const purposeLinks = [
   { label: '住宅・リフォーム', to: '/purpose/housing' },
@@ -181,6 +195,9 @@ function SummaryBand({ children }) {
 }
 
 export default function EhimeSubsidyPage({ items = [], loading = false, colors }) {
+  const { page: number } = useParams();
+  const page = Number(number || 1);
+  const rows = useMemo(() => directoryRows(items), [items]);
   const openItems = useMemo(() => {
     return items
       .filter(isItemOpen)
@@ -200,6 +217,21 @@ export default function EhimeSubsidyPage({ items = [], loading = false, colors }
   const shownBusinessItems = businessItems.slice(0, 3);
   const primaryColor = colors?.primary || '#526b5d';
   const primaryText = colors?.primaryText || '#2d3b33';
+
+  if (number) {
+    if (loading) return <p>読み込み中...</p>;
+    if (String(page) !== number || !Number.isInteger(page) || page < 2 || page > Math.ceil(rows.length / PAGE_SIZE)) {
+      return <main><SEO title="ページが見つかりません" noindex /><Link to={directoryPath(1)}>制度一覧へ戻る</Link></main>;
+    }
+    const title = '愛媛県の補助金・助成金・給付金一覧 ' + page + 'ページ目';
+    return (
+      <main className="main-wrapper">
+        <SEO title={title} canonical={directoryPath(page)} description={title + '。' + rows[(page - 1) * PAGE_SIZE].title + ' ほか'} />
+        <h1>{title}</h1>
+        <Directory rows={rows} page={page} />
+      </main>
+    );
+  }
 
   return (
     <>
@@ -436,6 +468,7 @@ export default function EhimeSubsidyPage({ items = [], loading = false, colors }
           </SummaryBand>
         </section>
 
+        {rows.length > 0 && <Directory rows={rows} page={1} />}
         <InternalSeoLinks />
       </main>
     </>

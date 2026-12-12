@@ -1,3 +1,17 @@
+.portal-home-heading { text-align: center; font-size: 18px; margin: 0 0 16px; }
+.subsidy-title-link { color: inherit; text-decoration: none; }
+.subsidy-title-link::after { content: ''; position: absolute; inset: 0; }
+.subsidy-title-link:hover, .subsidy-title-link:focus-visible { text-decoration: underline; }
+.portal-subsidy-official-button { position: relative; z-index: 1; }
+.subsidy-directory ul { list-style: none; padding: 0; }
+.subsidy-directory li { display: grid; grid-template-columns: 5em 1fr; padding: 14px 0; border-top: 1px solid #d9e3de; line-height: 1.6; }
+.subsidy-directory span { color: #52616b; }
+.subsidy-directory span[data-open="true"] { color: #057354; font-weight: 700; }
+.subsidy-directory a, .subsidy-next a { color: #106555; overflow-wrap: anywhere; }
+.subsidy-directory nav, .subsidy-next { display: flex; flex-wrap: wrap; gap: 8px; }
+.subsidy-directory nav a { text-align: center; min-width: 40px; line-height: 40px; border: 1px solid #c9d7ce; border-radius: 4px; }
+.subsidy-directory [aria-current] { background: #106555; color: white; }
+.subsidy-next { gap: 16px; margin-top: 24px; line-height: 1.6; }
 :root {
   --text: #6b6375;
   --text-h: #08060d;

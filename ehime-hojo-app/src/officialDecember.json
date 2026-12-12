@@ -1,0 +1,1628 @@
+{
+  "888": {
+    "match": {
+      "id": 888,
+      "title": "ブロック塀等安全対策補助事業",
+      "organization": "松山市",
+      "region": "松山市",
+      "region_text": "松山市",
+      "prefecture": "愛媛県",
+      "municipality": "松山市",
+      "application_status": "公募中",
+      "application_start_date": "2026-04-15",
+      "application_end_date": "2027-01-29",
+      "application_period_text": "令和8年4月15日（水曜日）から令和9年1月29日（金曜日）まで",
+      "deadline": "令和8年4月15日（水曜日）から令和9年1月29日（金曜日）まで",
+      "amount": "1m当たり10万円まで、補助金上限額は30万円",
+      "amount_text": "1m当たり10万円まで、補助金上限額は30万円",
+      "amount_max_yen": 300000,
+      "subsidy_rate": "除却または建替え工事費の3分の2（特に危険なブロック塀等は2分の1）",
+      "subsidy_rate_text": "除却または建替え工事費の3分の2（特に危険なブロック塀等は2分の1）",
+      "target_entities": "所有者",
+      "target_entities_arr": [
+        "所有者"
+      ],
+      "target_expenses": "工事費",
+      "target_expenses_arr": [
+        "工事費"
+      ],
+      "purposes": [
+        "防犯・防災・BCP"
+      ],
+      "industries": [
+        "建設業"
+      ],
+      "tags": [],
+      "summary": "松山市では、避難路や通学路に面した危険なブロック塀等の除却または建替え費用の一部を補助する事業を実施。",
+      "official_url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/concrete-block.html",
+      "source_url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/concrete-block.html",
+      "fetched_at": "2026-04-16T10:04:45.079313+00:00",
+      "imported_at": "2026-04-29T01:20:41.578734+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "amount_text": "危険な塀の除却・建替えは1mあたり10万円まで、上限30万円。基礎のない特に危険な塀の除却は上限7万5千円",
+      "summary": "松山市の避難路や通学路に面した危険なブロック塀などの所有者等が対象です。点検項目に不適合があるかを確認してください。新設だけでは対象になりません。危険な塀の除却・建て替えと、基礎がない特に危険な塀の除却とでは、補助率や限度額が異なります。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/concrete-block.html",
+          "locator": "対象となる塀・工事・補助金額・受付期間"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/concrete-block.html",
+          "locator": "対象となる塀・工事・補助金額・受付期間"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/concrete-block.html",
+          "locator": "対象となる塀・工事・補助金額・受付期間"
+        }
+      ],
+      "amount": "危険な塀の除却・建替えは1mあたり10万円まで、上限30万円。基礎のない特に危険な塀の除却は上限7万5千円",
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "889": {
+    "match": {
+      "id": 889,
+      "title": "松山市木造住宅耐震改修等補助事業",
+      "organization": "松山市",
+      "region": "松山市",
+      "region_text": "松山市",
+      "prefecture": "愛媛県",
+      "municipality": "松山市",
+      "application_status": "公募中",
+      "application_start_date": "2026-04-15",
+      "application_end_date": "2027-01-29",
+      "application_period_text": "令和8年4月15日（水曜日）から令和9年1月29日（金曜日）まで受付（先着順）",
+      "deadline": "令和8年4月15日（水曜日）から令和9年1月29日（金曜日）まで受付（先着順）",
+      "amount": "最大で204万円の補助",
+      "amount_text": "最大で204万円の補助",
+      "amount_max_yen": 2040000,
+      "subsidy_rate": "耐震改修設計費：補助対象経費の3分の2、耐震改修工事費：最大80%、耐風改修工事費：最大23%",
+      "subsidy_rate_text": "耐震改修設計費：補助対象経費の3分の2、耐震改修工事費：最大80%、耐風改修工事費：最大23%",
+      "target_entities": "木造住宅の所有者等",
+      "target_entities_arr": [
+        "木造住宅の所有者等"
+      ],
+      "target_expenses": "耐震改修設計費 / 耐震改修工事費 / 耐風改修工事費",
+      "target_expenses_arr": [
+        "耐震改修設計費",
+        "耐震改修工事費",
+        "耐風改修工事費"
+      ],
+      "purposes": [
+        "防災",
+        "地震対策"
+      ],
+      "industries": [
+        "業種指定無し"
+      ],
+      "tags": [
+        "耐震改修",
+        "木造住宅",
+        "補助金"
+      ],
+      "summary": "松山市では木造住宅の耐震改修工事を実施される方の費用の一部を補助します。最大で204万円の補助が受けられます。",
+      "official_url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/taishin_kaisyu2.html",
+      "source_url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/taishin_kaisyu2.html",
+      "fetched_at": "2026-04-16T10:04:53.013934+00:00",
+      "imported_at": "2026-04-29T01:20:41.578734+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "summary": "松山市の木造住宅耐震診断事業で上部構造評点が1.0未満と判定された住宅の所有者などが対象です。評点を1.0以上にする耐震改修工事が必須です。設計、耐震工事、耐風工事の加算にはそれぞれ限度額があり、利子補給制度を使う場合は耐震改修工事費の限度額が変わります。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/taishin_kaisyu2.html",
+          "locator": "対象住宅・耐震改修工事・補助金の額と受付期間"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/taishin_kaisyu2.html",
+          "locator": "対象住宅・耐震改修工事・補助金の額と受付期間"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/taishin_kaisyu2.html",
+          "locator": "対象住宅・耐震改修工事・補助金の額と受付期間"
+        }
+      ],
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "897": {
+    "match": {
+      "id": 897,
+      "title": "松山市民間建築物アスベスト含有調査補助事業",
+      "organization": "松山市",
+      "region": "松山市",
+      "region_text": "松山市",
+      "prefecture": "愛媛県",
+      "municipality": "松山市",
+      "application_status": "公募中",
+      "application_start_date": "2026-04-15",
+      "application_end_date": "2027-01-29",
+      "application_period_text": "令和8年4月15日（水曜日）～令和9年1月29日（金曜日）",
+      "deadline": "令和8年4月15日（水曜日）～令和9年1月29日（金曜日）",
+      "amount": "1箇所につき10万円、1棟につき25万円",
+      "amount_text": "1箇所につき10万円、1棟につき25万円",
+      "amount_max_yen": 250000,
+      "subsidy_rate": "不明",
+      "subsidy_rate_text": "不明",
+      "target_entities": "住宅所有者 / 建築物所有者",
+      "target_entities_arr": [
+        "住宅所有者",
+        "建築物所有者"
+      ],
+      "target_expenses": "アスベスト含有調査費用",
+      "target_expenses_arr": [
+        "アスベスト含有調査費用"
+      ],
+      "purposes": [
+        "安全・安心なまちづくり"
+      ],
+      "industries": [
+        "業種指定無し"
+      ],
+      "tags": [],
+      "summary": "松山市では、民間建築物でアスベスト含有調査を行う方にその費用の一部を補助します。",
+      "official_url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/asubesutoHP2025.html",
+      "source_url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/asubesutoHP2025.html",
+      "fetched_at": "2026-04-16T10:05:56.58983+00:00",
+      "imported_at": "2026-04-29T01:20:41.578734+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "summary": "松山市内の民間建築物で、柱や梁などに吹付けアスベストが使われたおそれがある場合の含有調査を支援します。市税を滞納していない所有者が対象で、共有の場合は全員の同意が必要です。調査分析機関2社以上から見積もりを取り、低い方の金額を基に、箇所ごと・棟ごとの上限を確認してください。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/asubesutoHP2025.html",
+          "locator": "補助対象建築物・所有者の要件・補助額と受付期間"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/asubesutoHP2025.html",
+          "locator": "補助対象建築物・所有者の要件・補助額と受付期間"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/asubesutoHP2025.html",
+          "locator": "補助対象建築物・所有者の要件・補助額と受付期間"
+        }
+      ],
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "899": {
+    "match": {
+      "id": 899,
+      "title": "松山市猫不妊・去勢手術補助事業",
+      "organization": "松山市",
+      "region": "愛媛県松山市",
+      "region_text": "愛媛県松山市",
+      "prefecture": "愛媛県",
+      "municipality": "松山市",
+      "application_status": "公募中",
+      "application_start_date": "2026-04-01",
+      "application_end_date": "2027-03-31",
+      "application_period_text": "令和8年4月1日～令和9年3月31日",
+      "deadline": "令和8年4月1日～令和9年3月31日",
+      "amount": "飼い猫：オス1,000円、メス2,000円、飼い主のいない猫：オス3,000円、メス7,000円",
+      "amount_text": "飼い猫：オス1,000円、メス2,000円、飼い主のいない猫：オス3,000円、メス7,000円",
+      "amount_max_yen": 7000,
+      "subsidy_rate": "不明",
+      "subsidy_rate_text": "不明",
+      "target_entities": "個人",
+      "target_entities_arr": [
+        "個人"
+      ],
+      "target_expenses": "手術費用",
+      "target_expenses_arr": [
+        "手術費用"
+      ],
+      "purposes": [
+        "地域活性・まちづくり"
+      ],
+      "industries": [
+        "業種指定無し"
+      ],
+      "tags": [],
+      "summary": "猫の不妊・去勢手術にかかる費用を支援する補助事業。対象は松山市在住で、当該手術を愛媛県内の動物病院で行った猫。",
+      "official_url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/aigo/sien/funinkiyosei.html",
+      "source_url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/aigo/sien/funinkiyosei.html",
+      "fetched_at": "2026-04-16T10:06:13.750564+00:00",
+      "imported_at": "2026-04-29T01:20:41.578734+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "summary": "松山市に住民登録があり市内に住む人が、愛媛県内の動物病院で猫の不妊・去勢手術を受けさせる場合の補助です。飼い猫は年度内に1世帯1頭まで。飼い主のいない猫は市内で保護し、識別のための耳カットを施した場合に限ります。先着順で、手術後は早めの申請が必要です。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/aigo/sien/funinkiyosei.html",
+          "locator": "補助の条件・補助金額・申請期間"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/aigo/sien/funinkiyosei.html",
+          "locator": "補助の条件・補助金額・申請期間"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/aigo/sien/funinkiyosei.html",
+          "locator": "補助の条件・補助金額・申請期間"
+        }
+      ],
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "1014": {
+    "match": {
+      "id": 1014,
+      "title": "知的財産権取得事業費補助金（令和8年度）",
+      "organization": "四国中央市",
+      "region": null,
+      "region_text": "愛媛県四国中央市",
+      "prefecture": "愛媛県",
+      "municipality": "四国中央市",
+      "application_status": "公募中",
+      "application_start_date": "2026-04-01",
+      "application_end_date": "2027-03-31",
+      "application_period_text": "令和8年4月1日から令和9年3月31日まで",
+      "deadline": null,
+      "amount": null,
+      "amount_text": "補助限度額：20万円、補助率：補助対象経費の2分の1",
+      "amount_max_yen": 200000,
+      "subsidy_rate": null,
+      "subsidy_rate_text": "補助対象経費の2分の1（1,000円未満の端数切捨て）",
+      "target_entities": null,
+      "target_entities_arr": [
+        "中小企業者",
+        "個人事業主"
+      ],
+      "target_expenses": null,
+      "target_expenses_arr": [
+        "出願料",
+        "出願審査請求料",
+        "評価請求料",
+        "手続きに係る電子化手数料",
+        "登録料",
+        "手数料",
+        "翻訳料",
+        "委託料"
+      ],
+      "purposes": [
+        "知的財産権の取得支援",
+        "技術力の高度化",
+        "競争力の強化"
+      ],
+      "industries": [
+        "業種指定無し"
+      ],
+      "tags": [],
+      "summary": "中小企業者に対する知的財産権取得を支援し、技術力の向上や競争力の強化を図る。",
+      "official_url": "https://www.city.shikokuchuo.ehime.jp/site/cyushokigyoshien/48754.html",
+      "source_url": "https://www.city.shikokuchuo.ehime.jp/site/cyushokigyoshien/48754.html",
+      "fetched_at": "2026-04-16T10:24:48.082401+00:00",
+      "imported_at": "2026-04-29T01:20:41.578734+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "summary": "四国中央市内に本店がある中小企業者などによる、先行技術調査等を行った知的財産権の出願や出願後の取得を支援します。国外への出願も含まれます。申請は出願番号ごとに1回で、出願日の翌日から2年以内という条件と、年度の申請期間の両方を確認してください。予算に達すると受付が終了します。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://www.city.shikokuchuo.ehime.jp/site/cyushokigyoshien/48754.html",
+          "locator": "対象者・補助対象事業・補助限度額・申請期間"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.shikokuchuo.ehime.jp/site/cyushokigyoshien/48754.html",
+          "locator": "対象者・補助対象事業・補助限度額・申請期間"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.city.shikokuchuo.ehime.jp/site/cyushokigyoshien/48754.html",
+          "locator": "対象者・補助対象事業・補助限度額・申請期間"
+        }
+      ],
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "1015": {
+    "match": {
+      "id": 1015,
+      "title": "創業及び事業承継事業費補助金（令和8年度）",
+      "organization": "四国中央市役所",
+      "region": null,
+      "region_text": "四国中央市",
+      "prefecture": "愛媛県",
+      "municipality": "四国中央市",
+      "application_status": "公募中",
+      "application_start_date": "2026-04-01",
+      "application_end_date": "2027-03-31",
+      "application_period_text": "令和8年4月1日から令和9年3月31日まで",
+      "deadline": null,
+      "amount": null,
+      "amount_text": "補助対象経費の2分の1、限度額50万円",
+      "amount_max_yen": 500000,
+      "subsidy_rate": null,
+      "subsidy_rate_text": "補助対象経費の2分の1",
+      "target_entities": null,
+      "target_entities_arr": [
+        "中小企業者",
+        "個人事業主"
+      ],
+      "target_expenses": null,
+      "target_expenses_arr": [
+        "創業に必要な官公庁への申請書類作成等の経費",
+        "事業所等の家賃",
+        "不動産購入費",
+        "設備費",
+        "広報宣伝費"
+      ],
+      "purposes": [
+        "創業",
+        "事業承継"
+      ],
+      "industries": [
+        "業種指定無し"
+      ],
+      "tags": [],
+      "summary": "市内産業・経済の活性化と産業基盤の強化を図るための補助金制度。",
+      "official_url": "https://www.city.shikokuchuo.ehime.jp/site/cyushokigyoshien/48699.html",
+      "source_url": "https://www.city.shikokuchuo.ehime.jp/site/cyushokigyoshien/48699.html",
+      "fetched_at": "2026-04-16T10:24:56.743107+00:00",
+      "imported_at": "2026-04-29T01:20:41.578734+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "summary": "四国中央市で創業や事業承継を予定する中小企業者向けです。申請には事前協議が必要で、協議時点で創業や承継を済ませていないことが条件です。個人事業主は市内に住所があり市内で事業を営むこと、法人は市内に本店を置くことが必要です。予算に達すると受付が終了します。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://www.city.shikokuchuo.ehime.jp/site/cyushokigyoshien/48699.html",
+          "locator": "対象者・補助率・申請期間と事前協議"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.shikokuchuo.ehime.jp/site/cyushokigyoshien/48699.html",
+          "locator": "対象者・補助率・申請期間と事前協議"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.city.shikokuchuo.ehime.jp/site/cyushokigyoshien/48699.html",
+          "locator": "対象者・補助率・申請期間と事前協議"
+        }
+      ],
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "1016": {
+    "match": {
+      "id": 1016,
+      "title": "インターンシップ事業実施奨励金（令和8年度）",
+      "organization": "四国中央市",
+      "region": null,
+      "region_text": "四国中央市",
+      "prefecture": "愛媛県",
+      "municipality": "四国中央市",
+      "application_status": "公募中",
+      "application_start_date": "2026-04-01",
+      "application_end_date": "2027-03-31",
+      "application_period_text": "令和8年4月1日から令和9年3月31日まで",
+      "deadline": null,
+      "amount": null,
+      "amount_text": "受け入れた学生1名当たり1日8,000円、限度額10万円",
+      "amount_max_yen": 100000,
+      "subsidy_rate": null,
+      "subsidy_rate_text": "受け入れた学生1名当たり1日につき8,000円",
+      "target_entities": null,
+      "target_entities_arr": [
+        "中小企業者"
+      ],
+      "target_expenses": null,
+      "target_expenses_arr": [
+        "就業体験の実施に関連する経費"
+      ],
+      "purposes": [
+        "人材育成・雇用",
+        "地域活性・まちづくり"
+      ],
+      "industries": [
+        "業種指定無し"
+      ],
+      "tags": [],
+      "summary": "四国中央市内の中小企業が学生をインターンシップとして受け入れた場合に対する奨励金を支給し、人材確保と雇用機会の創出を目的とする。",
+      "official_url": "https://www.city.shikokuchuo.ehime.jp/site/cyushokigyoshien/48756.html",
+      "source_url": "https://www.city.shikokuchuo.ehime.jp/site/cyushokigyoshien/48756.html",
+      "fetched_at": "2026-04-16T10:25:06.798578+00:00",
+      "imported_at": "2026-04-29T01:20:41.578734+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "summary": "四国中央市内に本店がある中小企業者などが学生を受け入れるインターンシップを支援します。大学・大学院・短大・高専・専門学校の学生が対象で、採用選考と直接関係せず、学生との雇用関係がないことが必要です。オンライン形式は対象外で、予算に達すると受付が終了します。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://www.city.shikokuchuo.ehime.jp/site/cyushokigyoshien/48756.html",
+          "locator": "対象者・支給対象外・奨励金額・申請期間"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.shikokuchuo.ehime.jp/site/cyushokigyoshien/48756.html",
+          "locator": "対象者・支給対象外・奨励金額・申請期間"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.city.shikokuchuo.ehime.jp/site/cyushokigyoshien/48756.html",
+          "locator": "対象者・支給対象外・奨励金額・申請期間"
+        }
+      ],
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "1075": {
+    "match": {
+      "id": 1075,
+      "title": "令和8年度宇和島市中小企業者等応援事業補助金",
+      "organization": "宇和島市",
+      "region": null,
+      "region_text": "愛媛県宇和島市",
+      "prefecture": "愛媛県",
+      "municipality": "宇和島市",
+      "application_status": "公募中",
+      "application_start_date": "2026-04-01",
+      "application_end_date": "2027-02-26",
+      "application_period_text": "令和8年4月1日（水曜日）〜令和9年2月26日（金曜日）",
+      "deadline": null,
+      "amount": null,
+      "amount_text": "上限額は各事業による",
+      "amount_max_yen": 500000,
+      "subsidy_rate": null,
+      "subsidy_rate_text": "補助率2分の1以内",
+      "target_entities": null,
+      "target_entities_arr": [
+        "中小企業者",
+        "組合",
+        "起業者"
+      ],
+      "target_expenses": null,
+      "target_expenses_arr": [
+        "人材育成事業",
+        "産業財産権取得事業",
+        "デザイン企画製作事業",
+        "大学新卒者人材確保事業",
+        "プロフェッショナル人材確保事業",
+        "新規創業事業",
+        "Bcp・事業承継支援事業",
+        "販路開拓事業",
+        "外国人材確保事業",
+        "販売力強化事業",
+        "省力化推進事業"
+      ],
+      "purposes": [
+        "人材育成",
+        "産業財産権の取得",
+        "デザイン企画・製作",
+        "新卒者採用",
+        "外国人材の確保",
+        "販路開拓",
+        "省力化推進",
+        "人材育成・雇用",
+        "起業・創業・ベンチャー",
+        "販路開拓・販路拡大",
+        "事業承継",
+        "生産性向上・業務効率化"
+      ],
+      "industries": [
+        "業種指定無し"
+      ],
+      "tags": [
+        "人材育成",
+        "産業財産権の取得",
+        "デザイン企画・製作",
+        "新卒者採用",
+        "外国人材の確保",
+        "販路開拓",
+        "省力化推進",
+        "人材育成・雇用",
+        "起業・創業・ベンチャー",
+        "販路開拓・販路拡大",
+        "事業承継",
+        "生産性向上・業務効率化",
+        "業種指定無し"
+      ],
+      "summary": "宇和島市の中小企業者等を支援するための補助金制度。",
+      "official_url": "https://www.city.uwajima.ehime.jp/soshiki/22/ouenjigyou.html",
+      "source_url": "https://www.city.uwajima.ehime.jp/soshiki/22/ouenjigyou.html",
+      "fetched_at": "2026-04-16T10:33:52.277058+00:00",
+      "imported_at": "2026-04-29T01:20:41.578734+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "subsidy_rate_text": "原則2分の1以内。外国人材確保は受入れ1人につき10万円（上限30万円）",
+      "application_period_text": "2026年4月1日〜2027年2月26日。外国人材確保事業のみ2027年3月31日まで",
+      "summary": "宇和島市内の中小企業者、組合、起業者などが対象です。研修受講、産業財産権の出願、新規創業、販売サイトの開設など、目的に応じてメニューを選びます。人材育成の上限は20万円、産業財産権取得は50万円です。外国人材確保は定額で、他のメニューとは締切も異なります。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://www.city.uwajima.ehime.jp/soshiki/22/ouenjigyou.html",
+          "locator": "補助メニュー別の対象事業・上限額・受付期間"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.uwajima.ehime.jp/soshiki/22/ouenjigyou.html",
+          "locator": "補助メニュー別の対象事業・上限額・受付期間"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.city.uwajima.ehime.jp/soshiki/22/ouenjigyou.html",
+          "locator": "補助メニュー別の対象事業・上限額・受付期間"
+        }
+      ],
+      "subsidy_rate": "原則2分の1以内。外国人材確保は受入れ1人につき10万円（上限30万円）",
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "1076": {
+    "match": {
+      "id": 1076,
+      "title": "令和8年度宇和島市文化芸術振興事業補助金交付事業の募集について",
+      "organization": "宇和島市",
+      "region": null,
+      "region_text": "宇和島市",
+      "prefecture": "愛媛県",
+      "municipality": "宇和島市",
+      "application_status": "公募中",
+      "application_start_date": null,
+      "application_end_date": null,
+      "application_period_text": "随時受付",
+      "deadline": null,
+      "amount": null,
+      "amount_text": "文化芸術分野事業100万円、子ども向け事業130万円、体験型イベント30万円",
+      "amount_max_yen": 130000,
+      "subsidy_rate": null,
+      "subsidy_rate_text": "事業区分により異なる (1)1/2以内 (2)2/3以内 (3)2/3以内",
+      "target_entities": null,
+      "target_entities_arr": [
+        "団体",
+        "個人"
+      ],
+      "target_expenses": null,
+      "target_expenses_arr": [
+        "人件費",
+        "謝礼金",
+        "旅費",
+        "消耗品費",
+        "印刷製本費",
+        "手数料",
+        "通信運搬費",
+        "保険料",
+        "委託料",
+        "使用料及び賃借料",
+        "食料費",
+        "その他の経費"
+      ],
+      "purposes": [
+        "文化芸術の振興",
+        "地域活動"
+      ],
+      "industries": [
+        "業種指定無し"
+      ],
+      "tags": [],
+      "summary": "宇和島市で実施される文化芸術事業を対象にした補助金で、予算の範囲内で交付される。",
+      "official_url": "https://www.city.uwajima.ehime.jp/info/r7bunkasinkouhojyo.html",
+      "source_url": "https://www.city.uwajima.ehime.jp/info/r7bunkasinkouhojyo.html",
+      "fetched_at": "2026-04-16T10:34:12.924815+00:00",
+      "imported_at": "2026-04-29T01:20:41.578734+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "amount_max_yen": 1300000,
+      "summary": "宇和島市内で文化芸術事業を自ら実施する団体や個人が対象で、会計管理や事業の遂行能力などが問われます。高校3年生相当までの子どもの参加機会を広げる事業と、子ども向け体験型イベントでは上限が異なります。認定申請は随時受付ですが、募集件数と予算に限りがあります。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://www.city.uwajima.ehime.jp/info/r7bunkasinkouhojyo.html",
+          "locator": "補助対象者・認定申請の受付・区分ごとの補助限度額"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.uwajima.ehime.jp/info/r7bunkasinkouhojyo.html",
+          "locator": "補助対象者・認定申請の受付・区分ごとの補助限度額"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.city.uwajima.ehime.jp/info/r7bunkasinkouhojyo.html",
+          "locator": "補助対象者・認定申請の受付・区分ごとの補助限度額"
+        }
+      ],
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "1173": {
+    "match": {
+      "id": 1173,
+      "title": "東温市中小零細企業まるごと応援金",
+      "organization": "東温市",
+      "region": null,
+      "region_text": "愛媛県東温市",
+      "prefecture": "愛媛県",
+      "municipality": "東温市",
+      "application_status": "公募中",
+      "application_start_date": "2026-04-01",
+      "application_end_date": "2027-01-29",
+      "application_period_text": "《1次募集》令和8年4月1日から令和8年7月31日まで。《2次募集》令和8年8月3日から令和9年1月29日まで",
+      "deadline": null,
+      "amount": null,
+      "amount_text": "創業・起業、商品開発・改良で最大30万円、生産性向上で最大20万円、人材育成で最大10万円、その他は最大20万円",
+      "amount_max_yen": 300000,
+      "subsidy_rate": null,
+      "subsidy_rate_text": "1/2以内",
+      "target_entities": null,
+      "target_entities_arr": [
+        "法人",
+        "個人事業主"
+      ],
+      "target_expenses": null,
+      "target_expenses_arr": [
+        "申請手数料",
+        "施設整備費",
+        "専門家招聘費",
+        "広告費",
+        "出展料"
+      ],
+      "purposes": [
+        "創業・起業",
+        "商品開発・改良",
+        "生産性向上",
+        "人材育成",
+        "デジタル促進",
+        "広告・PR",
+        "人材確保",
+        "労働環境整備",
+        "商談会等出展",
+        "災害対策",
+        "事業承継"
+      ],
+      "industries": [
+        "業種指定無し"
+      ],
+      "tags": [],
+      "summary": "東温市内で新たな挑戦や取組みを実施しようとする中小零細企業を支援するための補助制度です。",
+      "official_url": "https://www.city.toon.ehime.jp/soshiki/13/28075.html",
+      "source_url": "https://www.city.toon.ehime.jp/soshiki/13/28075.html",
+      "fetched_at": "2026-04-27T01:40:21.482153+00:00",
+      "imported_at": "2026-04-29T01:20:41.578734+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "application_status": "受付終了",
+      "application_end_date": "2026-11-04",
+      "deadline": "2026-11-04",
+      "application_period_text": "1次：2026年4月1日〜7月31日、2次：8月3日〜11月4日（予算上限に達したため受付終了）",
+      "summary": "東温市内で新たな取り組みを行う中小零細企業を支援する制度です。令和8年度の1次募集は7月31日まで、2次募集は当初の締切より早く、予算上限に達した11月4日で受付を終了しました。令和9年1月29日は当初の予定であり、現在の申請期限ではありません。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://www.city.toon.ehime.jp/soshiki/13/28075.html",
+          "locator": "申請期間・【重要】受付を終了しました"
+        },
+        {
+          "field": "intake_kind",
+          "url": "https://www.city.toon.ehime.jp/soshiki/13/28075.html",
+          "locator": "申請期間・【重要】受付を終了しました"
+        }
+      ],
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "1220": {
+    "match": {
+      "id": 1220,
+      "title": "令和8年度愛媛県事業承継支援事業の募集について",
+      "organization": "愛媛県",
+      "region": null,
+      "region_text": "愛媛県",
+      "prefecture": "愛媛県",
+      "municipality": "松山市",
+      "application_status": "公募中",
+      "application_start_date": "2026-04-01",
+      "application_end_date": "2026-12-25",
+      "application_period_text": "令和8年4月1日（水曜日）～令和8年12月25日（金曜日）",
+      "deadline": null,
+      "amount": null,
+      "amount_text": "200千円",
+      "amount_max_yen": 200000,
+      "subsidy_rate": null,
+      "subsidy_rate_text": "補助対象経費の2分の1以内",
+      "target_entities": null,
+      "target_entities_arr": [
+        "中小企業者"
+      ],
+      "target_expenses": null,
+      "target_expenses_arr": [
+        "動産・不動産の登記に係る書類作成費用",
+        "専門家への謝金・委託料",
+        "許認可の申請に係る費用",
+        "M&Aの仲介委託等",
+        "マッチングの登録手数料",
+        "廃業費用"
+      ],
+      "purposes": [
+        "事業承継"
+      ],
+      "industries": [
+        "業種指定無し"
+      ],
+      "tags": [],
+      "summary": "愛媛県内中小企業者の事業承継に必要な経費を支援し、円滑な事業承継を図る。",
+      "official_url": "https://www.pref.ehime.jp/page/1901.html",
+      "source_url": "https://www.pref.ehime.jp/page/1901.html",
+      "fetched_at": "2026-04-27T01:47:25.407292+00:00",
+      "imported_at": "2026-04-29T01:20:41.578734+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "summary": "県内に主たる事業所を有し、支援機関の支援を受けて事業承継に取り組む中小企業者が対象です。事業承継後も引き続き県内で事業を営むことが必要です。親族・従業員等への承継とM&Aの仲介委託等では、登記書類の作成費や専門家への謝金・委託料、許認可の申請費用などが対象です。M&Aの仲介委託等ではマッチング登録手数料、着手金、廃業費用も対象です。顧問料やM&A等の成功報酬は対象外です。補助率は補助対象経費の2分の1以内で、1件あたり200千円が上限です。申請受付は令和8年4月1日から令和8年12月25日までで、期限内必着です。期間中でも先着順で審査等を行い、予算上限に達した場合は早期に終了することがあります。",
+      "source_evidence": [
+        {
+          "field": "eligibility_text",
+          "url": "https://www.pref.ehime.jp/page/1901.html",
+          "locator": "1 補助対象者"
+        },
+        {
+          "field": "eligibility_text",
+          "url": "https://www.pref.ehime.jp/uploaded/attachment/174944.pdf#page=1",
+          "locator": "PDF 1ページ"
+        },
+        {
+          "field": "expenses",
+          "url": "https://www.pref.ehime.jp/page/1901.html",
+          "locator": "2 補助対象事業・補助対象経費"
+        },
+        {
+          "field": "expenses",
+          "url": "https://www.pref.ehime.jp/uploaded/attachment/174944.pdf#page=4",
+          "locator": "PDF 4ページ"
+        },
+        {
+          "field": "expenses",
+          "url": "https://www.pref.ehime.jp/uploaded/attachment/174944.pdf#page=1",
+          "locator": "PDF 1ページ"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.pref.ehime.jp/page/1901.html",
+          "locator": "3 補助率及び補助限度額等"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.pref.ehime.jp/uploaded/attachment/174944.pdf#page=4",
+          "locator": "PDF 4ページ"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.pref.ehime.jp/page/1901.html",
+          "locator": "7 受付期間"
+        }
+      ],
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "1221": {
+    "match": {
+      "id": 1221,
+      "title": "令和8年度愛媛県航路事業者省エネ対策等支援事業",
+      "organization": "愛媛県",
+      "region": null,
+      "region_text": "愛媛県内",
+      "prefecture": "愛媛県",
+      "municipality": "",
+      "application_status": "公募中",
+      "application_start_date": "2026-03-25",
+      "application_end_date": "2027-01-31",
+      "application_period_text": "2026年3月25日～2027年1月31日",
+      "deadline": null,
+      "amount": null,
+      "amount_text": "船舶の総トン数に応じて最大1,000万円",
+      "amount_max_yen": 10000000,
+      "subsidy_rate": null,
+      "subsidy_rate_text": "補助率2分の1以内",
+      "target_entities": null,
+      "target_entities_arr": [
+        "一般旅客定期航路事業者"
+      ],
+      "target_expenses": null,
+      "target_expenses_arr": [
+        "省エネ対策",
+        "業務効率化",
+        "船員確保"
+      ],
+      "purposes": [
+        "省エネ",
+        "業務効率化",
+        "船員確保"
+      ],
+      "industries": [
+        "業種指定無し"
+      ],
+      "tags": [],
+      "summary": "愛媛県の航路事業者を対象に、船舶に関連する省エネ対策や業務効率化を支援する事業です。",
+      "official_url": "https://www.pref.ehime.jp/page/141364.html",
+      "source_url": "https://www.pref.ehime.jp/page/141364.html",
+      "fetched_at": "2026-04-27T01:47:35.079735+00:00",
+      "imported_at": "2026-04-29T01:20:41.578734+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "amount_max_yen": null,
+      "amount_text": "1隻あたりの算定基準額は総トン数500トン未満300万円、500トン以上1,000トン未満600万円、1,000トン以上1,000万円。保有隻数に応じて上限を算定",
+      "summary": "県内に本社や営業所などがある一般旅客定期航路事業者の、船舶の省エネや業務効率化などを支援します。自治体や、指定の離島航路補助を受ける事業者などは対象外です。補助上限は一律ではなく、保有船舶の総トン数別に1隻あたりの基準額を使って算定します。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://www.pref.ehime.jp/page/141364.html",
+          "locator": "補助対象者・募集期間・船舶の総トン数別の算定基準額"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.pref.ehime.jp/page/141364.html",
+          "locator": "補助対象者・募集期間・船舶の総トン数別の算定基準額"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.pref.ehime.jp/page/141364.html",
+          "locator": "補助対象者・募集期間・船舶の総トン数別の算定基準額"
+        }
+      ],
+      "amount": "1隻あたりの算定基準額は総トン数500トン未満300万円、500トン以上1,000トン未満600万円、1,000トン以上1,000万円。保有隻数に応じて上限を算定",
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "1518": {
+    "match": {
+      "id": 1518,
+      "title": "松山市木造住宅耐震診断事業",
+      "organization": "松山市",
+      "region": "愛媛県松山市",
+      "region_text": "愛媛県松山市",
+      "prefecture": "愛媛県",
+      "municipality": "松山市",
+      "application_status": "公募中",
+      "application_start_date": "2026-04-15",
+      "application_end_date": "2027-01-29",
+      "application_period_text": "令和8年4月15日（水曜日）から令和9年1月29日（金曜日）まで受付（先着順）",
+      "deadline": "令和8年4月15日（水曜日）から令和9年1月29日（金曜日）まで受付（先着順）",
+      "amount": "補助対象経費の3分の1+2万円、限度額4万円",
+      "amount_text": "補助対象経費の3分の1+2万円、限度額4万円",
+      "amount_max_yen": 40000,
+      "subsidy_rate": "補助対象経費の3分の1+2万円",
+      "subsidy_rate_text": "補助対象経費の3分の1+2万円",
+      "target_entities": "木造住宅の所有者",
+      "target_entities_arr": [
+        "木造住宅の所有者"
+      ],
+      "target_expenses": "耐震診断費用",
+      "target_expenses_arr": [
+        "耐震診断費用"
+      ],
+      "purposes": [
+        "防災・BCP"
+      ],
+      "industries": [
+        "業種指定無し"
+      ],
+      "tags": [],
+      "summary": "松山市では木造住宅の耐震診断費用を一部補助する事業を行っています。",
+      "official_url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/taishin_shindan.html",
+      "source_url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/taishin_shindan.html",
+      "fetched_at": "2026-05-14T15:22:16.450184+00:00",
+      "imported_at": "2026-05-14T15:22:16.450184+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "summary": "松山市の木造住宅耐震診断では、1981年5月31日以前に着工した一戸建てで、2階以下、延べ床面積500平方メートル以下などの要件があります。共同住宅や長屋、枠組壁工法などは対象外です。店舗などとの併用住宅は、住宅部分が延べ床面積の過半を占めるかを確認してください。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/taishin_shindan.html",
+          "locator": "対象となる木造住宅・受付期間・補助金の額"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/taishin_shindan.html",
+          "locator": "対象となる木造住宅・受付期間・補助金の額"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/taishin_shindan.html",
+          "locator": "対象となる木造住宅・受付期間・補助金の額"
+        }
+      ],
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "1637": {
+    "match": {
+      "id": 1637,
+      "title": "松山市ゼロカーボンシティ推進補助金",
+      "organization": "松山市",
+      "region": "愛媛県松山市",
+      "region_text": "愛媛県松山市",
+      "prefecture": "愛媛県",
+      "municipality": "松山市",
+      "application_status": "公募中",
+      "application_start_date": "2026-04-22",
+      "application_end_date": "2027-01-29",
+      "application_period_text": "令和8年4月22日（水曜日）～令和9年1月29日（金曜日）【17時00分必着】",
+      "deadline": "令和8年4月22日（水曜日）～令和9年1月29日（金曜日）【17時00分必着】",
+      "amount": "家庭用燃料電池システム：上限6万円\n住宅用蓄電池システム：上限10万円\n家庭用エコキュート：上限3万円\n電気自動車（EV）燃料電池自動車（FCV）：上限10万円",
+      "amount_text": "家庭用燃料電池システム：上限6万円\n住宅用蓄電池システム：上限10万円\n家庭用エコキュート：上限3万円\n電気自動車（EV）燃料電池自動車（FCV）：上限10万円",
+      "amount_max_yen": 100000,
+      "subsidy_rate": "不明",
+      "subsidy_rate_text": "不明",
+      "target_entities": "個人 / 法人",
+      "target_entities_arr": [
+        "個人",
+        "法人"
+      ],
+      "target_expenses": "家庭用燃料電池システム / 住宅用蓄電池システム / 家庭用エコキュート / 電気自動車（EV） / 燃料電池自動車（FCV）",
+      "target_expenses_arr": [
+        "家庭用燃料電池システム",
+        "住宅用蓄電池システム",
+        "家庭用エコキュート",
+        "電気自動車（EV）",
+        "燃料電池自動車（FCV）"
+      ],
+      "purposes": [
+        "環境保全",
+        "脱炭素社会の実現",
+        "環境",
+        "再エネ・蓄エネ",
+        "デジタル"
+      ],
+      "industries": [
+        "業種指定無し"
+      ],
+      "tags": [
+        "環境保全",
+        "脱炭素社会の実現",
+        "環境",
+        "再エネ・蓄エネ",
+        "デジタル",
+        "業種指定無し"
+      ],
+      "summary": "松山市が脱炭素社会の実現及び環境保全意識の高揚を図るための補助金。家庭用燃料電池システムや電気自動車などの導入に対して補助を行う。",
+      "official_url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/zero-carbon.html",
+      "source_url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/zero-carbon.html",
+      "fetched_at": "2026-06-01T21:01:20.620323+00:00",
+      "imported_at": "2026-06-01T21:01:20.620323+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "amount_max_yen": null,
+      "amount_text": "家庭用燃料電池は上限6万円、住宅用蓄電池は上限10万円、家庭用エコキュートは上限3万円。EV・FCVは単独で定額10万円。EVのみ太陽光・V2Hの加算あり（別途要件）",
+      "summary": "松山市内に住所または事業所があり、市税を滞納していない方などが対象です。住宅用蓄電池や電気自動車など、導入する設備・車両によって補助額は異なります。同じ対象物に市の別の補助を受ける場合は対象外です。交付申請のほか、支払いを受けるには期限内の実績報告も必要です。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/zero-carbon.html",
+          "locator": "対象者・補助対象物と補助額・交付申請期間"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/zero-carbon.html",
+          "locator": "対象者・補助対象物と補助額・交付申請期間"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.city.matsuyama.ehime.jp/kurashi/kurashi/hojokin/zero-carbon.html",
+          "locator": "対象者・補助対象物と補助額・交付申請期間"
+        }
+      ],
+      "amount": "家庭用燃料電池は上限6万円、住宅用蓄電池は上限10万円、家庭用エコキュートは上限3万円。EV・FCVは単独で定額10万円。EVのみ太陽光・V2Hの加算あり（別途要件）",
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "1655": {
+    "match": {
+      "id": 1655,
+      "title": "脱炭素ビルリノベ2026事業（業務用建築物の脱炭素改修）",
+      "organization": "一般社団法人環境共創イニシアチブ（SII）",
+      "region": "全国",
+      "region_text": "全国",
+      "prefecture": "全国",
+      "municipality": "",
+      "application_status": "公募中",
+      "application_start_date": "2026-06-04",
+      "application_end_date": "2026-12-24",
+      "application_period_text": "2026年6月4日〜12月24日23時59分（延長後）",
+      "deadline": "2026年6月4日〜12月24日23時59分（延長後）",
+      "amount": "1事業当たり上限10億円、下限200万円",
+      "amount_text": "1事業当たり上限10億円、下限200万円",
+      "amount_max_yen": 1000000000,
+      "subsidy_rate": "対象設備費・工事費・設計費の2分の1〜3分の1（区分による）",
+      "subsidy_rate_text": "対象設備費・工事費・設計費の2分の1〜3分の1（区分による）",
+      "target_entities": "既存業務用建築物の改修を行う建築主等。共同申請などの要件は公募要領で確認。",
+      "target_entities_arr": [
+        "既存業務用建築物の改修を行う建築主等。共同申請などの要件は公募要領で確認。"
+      ],
+      "target_expenses": "断熱窓・断熱材、高効率空調、制御機能付きLED、業務用給湯器、BEMS等の対象設備費・工事費・設計費。",
+      "target_expenses_arr": [
+        "断熱窓・断熱材、高効率空調、制御機能付きLED、業務用給湯器、BEMS等の対象設備費・工事費・設計費。"
+      ],
+      "purposes": [
+        "雇用・職場環境を改善したい",
+        "設備整備・IT導入をしたい"
+      ],
+      "industries": [
+        "漁業",
+        "建設業",
+        "製造業",
+        "電気・ガス・熱供給・水道業",
+        "情報通信業",
+        "複合サービス事業",
+        "サービス業（他に分類されないもの）",
+        "公務（他に分類されるものを除く）",
+        "分類不能の産業",
+        "農業",
+        "林業",
+        "鉱業",
+        "採石業",
+        "砂利採取業",
+        "運輸業",
+        "郵便業",
+        "卸売業",
+        "小売業",
+        "金融業",
+        "保険業",
+        "不動産業",
+        "物品賃貸業",
+        "学術研究",
+        "専門・技術サービス業",
+        "宿泊業",
+        "飲食サービス業",
+        "生活関連サービス業",
+        "娯楽業",
+        "教育",
+        "学習支援業",
+        "医療",
+        "福祉"
+      ],
+      "tags": [
+        "雇用・職場環境を改善したい",
+        "設備整備・IT導入をしたい",
+        "漁業",
+        "建設業",
+        "製造業",
+        "電気・ガス・熱供給・水道業",
+        "情報通信業",
+        "複合サービス事業",
+        "サービス業（他に分類されないもの）",
+        "公務（他に分類されるものを除く）",
+        "分類不能の産業",
+        "農業",
+        "林業",
+        "鉱業",
+        "採石業",
+        "砂利採取業",
+        "運輸業",
+        "郵便業",
+        "卸売業",
+        "小売業",
+        "金融業",
+        "保険業",
+        "不動産業",
+        "物品賃貸業",
+        "学術研究",
+        "専門・技術サービス業",
+        "宿泊業",
+        "飲食サービス業",
+        "生活関連サービス業",
+        "娯楽業",
+        "教育",
+        "学習支援業",
+        "医療",
+        "福祉"
+      ],
+      "summary": "既存の事務所や商業施設等の外皮改修・高効率設備の導入を支援します。改修後の外皮性能・省エネ性能やエネルギー管理に条件があります。事務局は交付決定額が予算額に達した場合の早期終了を案内しています。発注・着手の時期や対象製品は公募要領と登録製品一覧を確認してください。",
+      "official_url": "https://bl-renos.jp/r8/about/",
+      "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDa1bMAD",
+      "fetched_at": "2026-06-08T21:03:04.887155+00:00",
+      "imported_at": "2026-12-07T21:04:22.886+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "summary": "商業施設や教育施設など、既存の業務用建物の省エネ改修や機器導入を支援します。改修後の外皮性能と一次エネルギー消費量の両方に要件があり、削減基準は建物用途で異なります。BEMSなどによるエネルギー管理も必要です。交付決定額が予算に達すると受付が早く終わる場合があります。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://bl-renos.jp/r8/about/",
+          "locator": "公募期間・補助金限度額・主な要件"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://bl-renos.jp/r8/about/",
+          "locator": "公募期間・補助金限度額・主な要件"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://bl-renos.jp/r8/about/",
+          "locator": "公募期間・補助金限度額・主な要件"
+        }
+      ],
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "1760": {
+    "match": {
+      "id": 1760,
+      "title": "今治市雇用環境整備支援事業費助成金",
+      "organization": "今治市",
+      "region": "愛媛県",
+      "region_text": "愛媛県",
+      "prefecture": "愛媛県",
+      "municipality": "今治市",
+      "application_status": "公募中",
+      "application_start_date": null,
+      "application_end_date": "2027-02-10",
+      "application_period_text": "令和9年2月10日（水曜日）まで",
+      "deadline": "令和9年2月10日（水曜日）まで",
+      "amount": "1事業者あたり2,000万円",
+      "amount_text": "1事業者あたり2,000万円",
+      "amount_max_yen": 20000000,
+      "subsidy_rate": "1/2",
+      "subsidy_rate_text": "1/2",
+      "target_entities": "法人 / 個人事業主",
+      "target_entities_arr": [
+        "法人",
+        "個人事業主"
+      ],
+      "target_expenses": "施設整備・取得費 / 設計・監理費 / 撤去・処分費 / 備品購入費",
+      "target_expenses_arr": [
+        "施設整備・取得費",
+        "設計・監理費",
+        "撤去・処分費",
+        "備品購入費"
+      ],
+      "purposes": [
+        "雇用環境整備",
+        "労働環境改善",
+        "居住環境改善",
+        "設備投資",
+        "人材育成・雇用",
+        "環境"
+      ],
+      "industries": [
+        "業種指定無し",
+        "建設業"
+      ],
+      "tags": [
+        "雇用環境整備",
+        "労働環境改善",
+        "居住環境改善",
+        "設備投資",
+        "人材育成・雇用",
+        "環境",
+        "業種指定無し",
+        "建設業"
+      ],
+      "summary": "長引く物価高騰の影響による建築又は改修コストの高騰を受けた市内事業者の負担を軽減し、雇用環境整備を支援する助成金。",
+      "official_url": "https://www.city.imabari.ehime.jp/sangyou/hojo/006",
+      "source_url": "https://www.city.imabari.ehime.jp/sangyou/hojo/006/",
+      "fetched_at": "2026-07-06T21:00:29.039877+00:00",
+      "imported_at": "2026-07-06T21:00:29.039877+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "summary": "今治市内に本社または本店がある法人・個人事業主が、従業員の働く環境や住環境を改善するために行う市内の施設整備を支援します。交付対象経費が100万円以上で、発注から支払い、引き渡しまで完了した事業が対象です。土地購入や機能向上を伴わない修繕、他の補助金を受けた事業は対象外です。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/006/",
+          "locator": "対象者・交付対象経費・助成率と限度額・申請期限"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/006/",
+          "locator": "対象者・交付対象経費・助成率と限度額・申請期限"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/006/",
+          "locator": "対象者・交付対象経費・助成率と限度額・申請期限"
+        }
+      ],
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "1951": {
+    "match": {
+      "id": 1951,
+      "title": "今治市タオル関連小規模事業者等経営基盤強化支援事業補助金",
+      "organization": "今治市",
+      "region": "今治市",
+      "region_text": "今治市",
+      "prefecture": "愛媛県",
+      "municipality": "今治市",
+      "application_status": "公募中",
+      "application_start_date": null,
+      "application_end_date": "2026-12-28",
+      "application_period_text": "令和8年12月28日（月曜日）まで",
+      "deadline": "令和8年12月28日（月曜日）まで",
+      "amount": "販売力強化支援事業は補助金上限66万円、人材確保支援事業は補助金上限10万円",
+      "amount_text": "販売力強化支援事業は補助金上限66万円、人材確保支援事業は補助金上限10万円",
+      "amount_max_yen": 660000,
+      "subsidy_rate": "販売力強化支援事業は2/3、人材確保支援事業は1/2",
+      "subsidy_rate_text": "販売力強化支援事業は2/3、人材確保支援事業は1/2",
+      "target_entities": "タオル関連小規模事業者",
+      "target_entities_arr": [
+        "タオル関連小規模事業者"
+      ],
+      "target_expenses": "販路開拓費 / 商品開発費 / 広報費 / 委託費 / JASTI監査費",
+      "target_expenses_arr": [
+        "販路開拓費",
+        "商品開発費",
+        "広報費",
+        "委託費",
+        "JASTI監査費"
+      ],
+      "purposes": [
+        "経営改善・経営強化",
+        "販路開拓・販路拡大",
+        "ものづくり・新商品開発",
+        "人材育成・雇用"
+      ],
+      "industries": [
+        "業種指定無し",
+        "製造業"
+      ],
+      "tags": [
+        "経営改善・経営強化",
+        "販路開拓・販路拡大",
+        "ものづくり・新商品開発",
+        "人材育成・雇用",
+        "業種指定無し",
+        "製造業"
+      ],
+      "summary": "今治市内のタオル関連小規模事業者に対し、販売力強化及び人材確保に関する経費を支援する補助金。",
+      "official_url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010",
+      "source_url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/",
+      "fetched_at": "2026-11-09T21:00:22.890478+00:00",
+      "imported_at": "2026-11-09T21:00:22.890478+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "summary": "今治市に本社・本店または主たる事業所があり、自社で綿糸を購入し、織機を所有してタオルを製造する、直近事業年度の売上高が10億円未満の事業者が対象です。申請時に未開業の方や任意団体などは対象外です。販売力強化支援事業は、販路開拓費・商品開発費・広報費・委託費が対象で、展示会出展、ECサイト作成又は改修、試作品製作、広告宣伝、外部委託などに要する経費が含まれます。人材確保支援事業は、特定技能制度に基づく外国人労働者の受入れに必要なJASTI監査費が対象です。国・県・市等の他の補助金等を受けて行う事業は対象外です。販売力強化支援事業は補助率2/3、1事業者あたり66万円が上限です。人材確保支援事業は補助率1/2、1事業者あたり10万円が上限です。申請総額が予算額を超えると上限額が減額される場合があります。申請は令和8年12月28日までです。事業期間は令和8年4月1日から令和9年3月17日までで、契約・納品・支払・実績報告までを期間内に終える必要があります。",
+      "source_evidence": [
+        {
+          "field": "eligibility_text",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/",
+          "locator": "(2)補助対象者の範囲 / 補助対象となりうる者"
+        },
+        {
+          "field": "eligibility_text",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/",
+          "locator": "(2)補助対象者の範囲 / 補助対象とならない者"
+        },
+        {
+          "field": "eligibility_text",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/boshu.pdf#page=1",
+          "locator": "PDF 1ページ"
+        },
+        {
+          "field": "eligibility_text",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/boshu.pdf#page=3",
+          "locator": "PDF 3ページ"
+        },
+        {
+          "field": "expenses",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/",
+          "locator": "(3)交付対象 / 販売力強化支援事業"
+        },
+        {
+          "field": "expenses",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/",
+          "locator": "(3)交付対象 / 人材確保支援事業"
+        },
+        {
+          "field": "expenses",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/",
+          "locator": "(5)補助対象経費"
+        },
+        {
+          "field": "expenses",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/boshu.pdf#page=6",
+          "locator": "PDF 6ページ"
+        },
+        {
+          "field": "expenses",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/boshu.pdf#page=1",
+          "locator": "PDF 1ページ"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/",
+          "locator": "(4)補助金の額 / 販売力強化支援事業"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/",
+          "locator": "(4)補助金の額 / 人材確保支援事業"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/boshu.pdf#page=6",
+          "locator": "PDF 6ページ"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/boshu.pdf#page=1",
+          "locator": "PDF 1ページ"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/",
+          "locator": "(1)申請期間"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/boshu.pdf#page=1",
+          "locator": "PDF 1ページ"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://www.city.imabari.ehime.jp/sangyou/hojo/010/boshu.pdf#page=3",
+          "locator": "PDF 3ページ"
+        }
+      ],
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "1966": {
+    "match": {
+      "id": 1966,
+      "title": "令和8年度 子育て支援型共同住宅推進事業（宅配ボックス設置のみ）",
+      "organization": "国土交通省／子育て支援型共同住宅サポートセンター",
+      "region": null,
+      "region_text": "全国",
+      "prefecture": "全国",
+      "municipality": "",
+      "application_status": "公募中",
+      "application_start_date": "2026-04-07",
+      "application_end_date": "2027-01-29",
+      "application_period_text": "事前審査・交付申請とも2027年1月29日まで",
+      "deadline": "事前審査・交付申請とも2027年1月29日まで",
+      "amount": "1棟当たり上限50万円",
+      "amount_text": "1棟当たり上限50万円",
+      "amount_max_yen": 500000,
+      "subsidy_rate": "対象事業費の3分の1に、子育て世帯の入居率を掛けた額",
+      "subsidy_rate_text": "対象事業費の3分の1に、子育て世帯の入居率を掛けた額",
+      "target_entities": "子育て世帯が3割以上入居する既存共同住宅等の整備を行う者。新築・戸建ては対象外。",
+      "target_entities_arr": [
+        "子育て世帯が3割以上入居する既存共同住宅等の整備を行う者。新築・戸建ては対象外。"
+      ],
+      "target_expenses": "対象に登録された宅配ボックスを既存共同住宅等の共用部に設置する工事。",
+      "target_expenses_arr": [
+        "対象に登録された宅配ボックスを既存共同住宅等の共用部に設置する工事。"
+      ],
+      "purposes": [
+        "教育・子育て・少子化支援がほしい"
+      ],
+      "industries": [
+        "建設業",
+        "不動産業",
+        "物品賃貸業"
+      ],
+      "tags": [
+        "教育・子育て・少子化支援がほしい",
+        "建設業",
+        "不動産業",
+        "物品賃貸業"
+      ],
+      "summary": "既存共同住宅の共用部への宅配ボックス設置を支援します。交付決定前に着工した工事は対象外です。事前相談だけでなく期間内に事前審査を通過し、Jグランツで交付申請を行います。対象住宅・登録製品と工事着手期限は事務局の案内をご確認ください。",
+      "official_url": "https://kosodate-sc.jp/?page_id=606",
+      "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYSPMA5",
+      "fetched_at": "2026-11-30T21:03:50.726121+00:00",
+      "imported_at": "2026-11-30T21:03:50.708+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "summary": "子育て世帯が居住世帯の3割以上を占める既存の共同住宅・長屋が対象です。宅配ボックスを設置する場所はエントランスなどの共用部に限られ、各住戸の前は対象外です。入れ替えには性能向上が必要です。期間内に事前審査を通過し、交付決定前には着工しないでください。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://kosodate-sc.jp/?page_id=606",
+          "locator": "補助対象となる共同住宅・補助内容・交付申請期間"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://kosodate-sc.jp/?page_id=606",
+          "locator": "補助対象となる共同住宅・補助内容・交付申請期間"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://kosodate-sc.jp/?page_id=606",
+          "locator": "補助対象となる共同住宅・補助内容・交付申請期間"
+        }
+      ],
+      "official_checked_at": "2026-12-12"
+    }
+  },
+  "1967": {
+    "match": {
+      "id": 1967,
+      "title": "令和8年度 子育て支援型共同住宅推進事業（改修型）",
+      "organization": "国土交通省／子育て支援型共同住宅サポートセンター",
+      "region": null,
+      "region_text": "全国",
+      "prefecture": "全国",
+      "municipality": "",
+      "application_status": "公募中",
+      "application_start_date": "2026-04-07",
+      "application_end_date": "2027-02-26",
+      "application_period_text": "事前審査は2027年1月29日まで。交付申請は2027年2月26日まで。",
+      "deadline": "事前審査は2027年1月29日まで。交付申請は2027年2月26日まで。",
+      "amount": "安全対策：上限120万円/戸。交流施設：上限600万円/棟。",
+      "amount_text": "安全対策：上限120万円/戸。交流施設：上限600万円/棟。",
+      "amount_max_yen": null,
+      "subsidy_rate": "補助対象事業費の3分の1",
+      "subsidy_rate_text": "補助対象事業費の3分の1",
+      "target_entities": "対象の賃貸共同住宅・長屋または分譲マンションの改修を行う者。住戸、入居世帯、耐震等に要件があります。",
+      "target_entities_arr": [
+        "対象の賃貸共同住宅・長屋または分譲マンションの改修を行う者。住戸、入居世帯、耐震等に要件があります。"
+      ],
+      "target_expenses": "子どもの安全を確保する設備の設置、入居者等の交流を促す施設の設置。",
+      "target_expenses_arr": [
+        "子どもの安全を確保する設備の設置、入居者等の交流を促す施設の設置。"
+      ],
+      "purposes": [
+        "教育・子育て・少子化支援がほしい"
+      ],
+      "industries": [
+        "建設業",
+        "不動産業",
+        "物品賃貸業"
+      ],
+      "tags": [
+        "教育・子育て・少子化支援がほしい",
+        "建設業",
+        "不動産業",
+        "物品賃貸業"
+      ],
+      "summary": "既存の共同住宅で、転落防止など子どもの安全対策や、入居者の交流を促すための改修を支援します。新規申請には1月29日までの事前審査通過が必要です。事務局は事前相談前に工事請負契約の締結を求めているため、契約と着工の条件を区別して公式案内で確認してください。",
+      "official_url": "https://kosodate-sc.jp/?page_id=38",
+      "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYSFMA5",
+      "fetched_at": "2026-11-30T21:03:53.252029+00:00",
+      "imported_at": "2026-11-30T21:03:53.215+00:00",
+      "crawl_status": "published",
+      "is_active": true,
+      "duplicate_of_id": null,
+      "source_evidence": [],
+      "eligible_loan_principal_max_yen": null,
+      "interest_period_text": null
+    },
+    "patch": {
+      "application_end_date": "2027-01-29",
+      "deadline": "2027-01-29",
+      "application_period_text": "新規の事前相談・審査は2026年4月7日〜2027年1月29日。交付申請は2027年2月26日まで（予算により変更あり）",
+      "summary": "賃貸の共同住宅・長屋や分譲マンションを改修する制度です。子どもの安全確保のための設備と、居住者の交流を促す施設では、補助上限の単位が戸と棟で異なります。事前相談の前に工事請負契約が必要です。新規受付は事前相談期間内に限られ、交付申請期限まで待つと間に合いません。",
+      "source_evidence": [
+        {
+          "field": "summary",
+          "url": "https://kosodate-sc.jp/?page_id=38",
+          "locator": "補助内容・事前相談期間と交付申請期間"
+        },
+        {
+          "field": "grant_amount_text",
+          "url": "https://kosodate-sc.jp/?page_id=38",
+          "locator": "補助内容・事前相談期間と交付申請期間"
+        },
+        {
+          "field": "intake_end",
+          "url": "https://kosodate-sc.jp/?page_id=38",
+          "locator": "補助内容・事前相談期間と交付申請期間"
+        }
+      ],
+      "official_checked_at": "2026-12-12"
+    }
+  }
+}

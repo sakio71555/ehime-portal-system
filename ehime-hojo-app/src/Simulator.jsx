@@ -275,7 +275,7 @@ export default function Simulator({ setActivePage }) {
       }}
     >
       <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-        <h2
+        <h1
           style={{
             fontSize: '28px',
             color: '#0f172a',
@@ -285,7 +285,7 @@ export default function Simulator({ setActivePage }) {
           }}
         >
           💻 IT導入補助金シミュレーター
-        </h2>
+        </h1>
 
         <p
           style={{
